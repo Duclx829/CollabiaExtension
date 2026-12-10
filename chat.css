@@ -1708,7 +1708,8 @@ body > .popover[class*="DMActionButton_popover"] > ul.nav .nav-item:not(:last-ch
     pointer-events: none !important;
 }
 
-.tooltip-content-preview .cqThemeTagPeopleLeft {
+.tooltip-content-preview .cqThemeTagPeopleLeft,
+.tooltip-content-preview .darkThemeTagPeopleLeft {
     font-weight: 600 !important;
 }
 
