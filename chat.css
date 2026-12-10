@@ -543,14 +543,22 @@
     position: absolute;
     inset: 0;
     z-index: -1;
+}
+
+body #root:has(.has-bg)::before {
     background-image: var(--app-chat-frame-bg-image);
     background-repeat: no-repeat;
     background-size: cover;
     filter: opacity(.8);
 }
 
-.darkThemeChat.site .direct-message-main #container-write-message::before {
+body[data-theme="dark_theme"] #root:has(.has-bg)::before {
     filter: opacity(.7) brightness(.7);
+}
+
+body #root:has(.has-bg) .site #side-bar-message > div {
+    backdrop-filter: blur(27px) saturate(var(--saturation)) !important;
+    -webkit-backdrop-filter: blur(27px) saturate(var(--saturation)) !important;
 }
 
 body.anti-spy .message-item .cqThemeDMItemLeft > div,

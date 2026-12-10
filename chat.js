@@ -71,6 +71,15 @@
         }
     }
 
+    function isImgExist(url) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(true);
+            img.onerror = () => resolve(false);
+            img.src = url;
+        });
+    }
+
     const getExtRtID = () =>
         getComputedStyle(document.documentElement)
             ?.getPropertyValue('--app-bg-image')
@@ -676,6 +685,22 @@
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
 
+        const chatFrameBgImgUrl =
+            getComputedStyle(document.documentElement)
+                .getPropertyValue('--app-chat-frame-bg-image')
+                .trim()
+                .replace(/^url\(["']?|["']?\)$/g, '');
+
+        isImgExist(chatFrameBgImgUrl)
+            .then((exist) => {
+                if (!exist) return;
+
+                const wrapper = document.querySelector('body > #root:not(:has(.has-bg))');
+                if (!wrapper) return;
+
+                wrapper.classList.add('has-bg');
+            })
+            .catch(() => {});
 
         window.addEventListener("list_channel_response", () => {
             console.log('list channel response');
