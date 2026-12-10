@@ -1710,7 +1710,6 @@ body > .popover[class*="DMActionButton_popover"] > ul.nav .nav-item:not(:last-ch
 
 .tooltip-content-preview .cqThemeTagPeopleLeft {
     font-weight: 600 !important;
-    color: rgba(255, 255, 255, 98%) ;
 }
 
 #comment-image-preview .item-comment-image-chat {
