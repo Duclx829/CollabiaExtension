@@ -53,7 +53,7 @@ body #root:has([data-theme="dark_theme"]) {
     background: var(--app-bg);
 }
 
-body #root:has([data-theme="dark_theme"])::before {
+body #root:has(.site[data-theme])::before {
     content: "";
     position: fixed;
     inset: 0;
