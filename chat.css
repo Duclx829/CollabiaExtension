@@ -550,6 +550,7 @@ body #root.has-bg::before {
     background-image: var(--app-chat-frame-bg-image) !important;
     background-repeat: no-repeat !important;
     background-size: cover !important;
+    background-position: center;
     filter: opacity(.8);
 }
 
