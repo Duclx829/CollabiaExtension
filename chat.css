@@ -549,6 +549,10 @@
     filter: opacity(.8);
 }
 
+.darkThemeChat.site .direct-message-main #container-write-message::before {
+    filter: opacity(.7) brightness(.7);
+}
+
 body.anti-spy .message-item .cqThemeDMItemLeft > div,
 body.anti-spy .message-item .darkThemeDMItemLeft > div,
 body.anti-spy .message-item .seen-chat .avatar-seen,
