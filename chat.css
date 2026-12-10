@@ -1327,6 +1327,7 @@ body > .popover[role="tooltip"] .dialog-hover-group-container {
             anim 300ms cubic-bezier(0.48, 1.38, 0.64, 1) forwards,
             fadeIn 180ms ease forwards;
     will-change: transform;
+    max-width: 408px !important;
 }
 
 .chat-input-messages > .d-flex.w-100 > .btn {
