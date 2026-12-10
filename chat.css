@@ -652,6 +652,8 @@ body.anti-spy .message-item:not(:hover) .MuiAvatar-img {
     box-sizing: border-box;
     background: var(--app-bg);
     user-select: none !important;
+    min-width: 2.5rem;
+    justify-content: center;
 }
 
 .message-item [data-theme="dark_theme"] > .wrap-emotion:not(:empty) {
