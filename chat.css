@@ -1154,6 +1154,7 @@ body.anti-spy .message-item:not(:hover) .MuiAvatar-img {
     top: -3.5rem;
     right: 4.1rem;
     left: 9.5rem;
+    bottom: calc(100% - 2rem);
     min-width: fit-content;
     max-width: unset;
     width: auto;
