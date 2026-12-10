@@ -14,6 +14,11 @@
     --color-sidebar-last-msg-time-unread: hsl(0deg 0% 0%/80%);
     --color-sidebar-focused-channel-bg: rgba(235,245,255,100);
 
+    --color-sidebar-preview-msg-bg: rgb(255 255 248 / 55%);
+    --color-sidebar-preview-msg-shadow: rgb(0 0 0 / 20%);
+    --color-sidebar-preview-msg-border: rgb(255 251 247 / 80%);
+    --sidebar-preview-msg-blur: 4px;
+
     --color-message-focused-border: rgba(255,165,0,100);
     --color-message-sender: #333333;
     --color-message-bg: #fff;

@@ -1685,9 +1685,11 @@ body > .popover[class*="DMActionButton_popover"] > ul.nav .nav-item:not(:last-ch
 }
 
 .tooltip-content-preview > div {
-    color: rgba(255, 255, 255, 90%) ;
-    background: rgba(0, 0, 0, 85%) !important;
-    box-shadow: rgba(0, 0, 0, 80%) 1px 2px 3.5px !important;
+    color: var(--color-message-text, #9a9a9a);
+    background: var(--color-sidebar-preview-msg-bg, rgb(255 255 248 / 55%));
+    box-shadow: 0 4px 30px var(--color-sidebar-preview-msg-shadow, rgb(0 0 0 / 20%));
+    backdrop-filter: blur(var(--sidebar-preview-msg-blur, 7px)) !important;
+    border: 1px solid var(--color-sidebar-preview-msg-border, rgb(255 251 247 / 80%));
     border-radius: 1rem;
     transform-origin: bottom left;
     opacity: 0;
