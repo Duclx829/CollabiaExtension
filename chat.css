@@ -659,7 +659,7 @@ body.anti-spy .message-item:not(:hover) .MuiAvatar-img {
 
 body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     background: var(--color-message-reaction-bg) !important;
-    bottom: calc(50% + 2px);
+    bottom: calc(-50% + 2px);
 }
 
 .message-item [data-theme="dark_theme"] > .wrap-emotion:not(:empty) {
