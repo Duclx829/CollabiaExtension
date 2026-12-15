@@ -33,6 +33,11 @@
     {
       "matches": "all",
       "type": "script",
+      "name": "http-client"
+    },
+    {
+      "matches": "all",
+      "type": "script",
       "name": "help"
     },
     {
