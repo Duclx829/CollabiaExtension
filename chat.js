@@ -126,6 +126,7 @@
             return;
 
         const className = evt.target.className?.toString() ?? '';
+        console.log('[MOUSE_STOP]', {event: evt, className,})
         if (
             className.includes('replied-text') &&
             !evt.target.querySelector('.cqThemeDeleteMessage')
