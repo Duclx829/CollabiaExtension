@@ -53,6 +53,8 @@ const appendScript = (id, src) => {
 
         if (cScript) {
             cScript.forEach((cs) => {
+                if (document.getElementById(`${cs.name}_${cs.id}`)) return;
+
                 if (cs.type === 'stylesheet') {
                     appendStyleSheet(`${cs.name}_${cs.id || generateRandomHex()}`, `${CDN_BASE_URL}@${CDNSHA}/${cs.name}${MINIFIED ? '.min' : ''}.css`);
                 } else if (cs.type === 'script') {
@@ -76,8 +78,7 @@ const appendScript = (id, src) => {
 
     const onUrlChanges = (href, pathName) => {
         removeUnusedContentScript();
-        console.log(contentScript);
-        // applyContentScript(pathName);
+        applyContentScript(pathName);
     }
 
     const notify = () => window.dispatchEvent(new Event("urlchange"));
