@@ -129,15 +129,13 @@
         console.log('[MOUSE_STOP]', {event: evt, className,})
         if (className === '') {
             const el = evt.target;
-            const parentClassList = el.parentNode?.parentNode?.classList;
+            const parent = el.parentNode?.parentNode;
             const classNamePrefix = sessionStorage.getItem('class_prefix');
             if (
-                parentClassList &&
-                parentClassList.contains(`${classNamePrefix}DMItemLeft`) &&
+                parent &&
+                parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
                 containsJapanese(el.textContent)
-            ) {
-                console.log(el.textContent)
-            }
+            ) showTranslation(el.textContent, parent);
         } else if (
             className.includes('replied-text') &&
             !evt.target.querySelector('.cqThemeDeleteMessage')
@@ -388,6 +386,43 @@
     function resetMiddleClickLongPress() {
         clearTimeout(middleClickLongpressTimeout);
         middleClickLongpressTimeout = null;
+    }
+
+    async function showTranslation(text, target) {
+        const translations = await Promise.all([
+            translateText(text, 'en'),
+            translateText(text, 'vi'),
+        ]);
+        console.log({
+            text,
+            translations,
+            target,
+        });
+    }
+
+    let ggTranslateHttp;
+    if (HttpClient)
+        ggTranslateHttp = new HttpClient(`https://translate-pa.googleapis.com/v1`);
+
+    async function translateText(text, targetLanguage) {
+        try {
+            const resp = await ggTranslateHttp.get(
+                '/translate',
+                {
+                    "params.client": "gtx",
+                    "query.source_language": "auto",
+                    "query.target_language": targetLanguage,
+                    "query.display_language": targetLanguage,
+                    "query.text": text,
+                    "key": "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA",
+                    "data_types": ["TRANSLATION", "SENTENCE_SPLITS", "BILINGUAL_DICTIONARY_FULL", "ROMANIZATION_SOURCE", "ROMANIZATION_TARGET"],
+                }
+            );
+            return resp;
+        } catch (e) {
+            console.log('Failed', e);
+            return null;
+        }
     }
 
     function showContextMenu(position, children) {
@@ -745,7 +780,6 @@
         let dmBodySelectorTimeout, dmBody;
         const onDMBodyMouseLeave = (e) => {
             clearTimeout(mouseStopTimeout);
-            console.log('_______LEAVE');
         }
 
         const removeBodyDMEvent = () => {
@@ -772,7 +806,6 @@
             const enableChannelInfoAnimation = () => {
                 const dmContainer = document.querySelector('#content-write-message > .direct-message-main');
                 if (dmContainer) {
-                    console.log('here____', dmContainer);
                     Object.assign(dmContainer.style, {animation: 'channel-info-close 200ms cubic-bezier(0.4, 0, 1, 1) forwards'});
                     btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
                 }
@@ -860,3 +893,43 @@
         console.log(e);
     }
 })();
+// const res = {
+//     "translation": "Bạn có thể cung cấp URL cho g không?",
+//     "sentences": [
+//     {
+//         "trans": "Bạn có thể cung cấp URL cho g không?",
+//         "orig": "gのURLを頂けませんでしょう"
+//     }
+// ],
+//     "detectedLanguages": {
+//     "srclangs": [
+//         "ja"
+//     ],
+//         "srclangsConfidences": [
+//         1
+//     ],
+//         "extendedSrclangs": [
+//         "ja"
+//     ]
+// },
+//     "sourceLanguage": "ja",
+//     "sourceTransliteration": "G no URL o itadakemasendeshou",
+//     "modelMetadata": [
+//     {
+//         "backends": [
+//             "NMT",
+//             "NMT"
+//         ],
+//         "modelSpecifications": [
+//             {
+//                 "modelLabel": "ML_PROD",
+//                 "modelNamespace": "MN_LF"
+//             },
+//             {
+//                 "modelLabel": "ML_PROD",
+//                 "modelNamespace": "MN_LF"
+//             }
+//         ]
+//     }
+// ]
+// }
