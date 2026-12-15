@@ -737,6 +737,28 @@
         if (messageContainer) messageContainer.addEventListener('scroll', handleMsgContainerScroll);
 
         const chatPathName = new URL(location.href).pathname;
+        let dmBodySelectorTimeout, dmBody;
+        const onDMBodyMouseLeave = (e) => {
+            console.log('_______LEAVE');
+        }
+
+        const removeBodyDMEvent = () => {
+            if (!dmBody) return;
+
+            dmBody.removeEventListener('mouseleave', onDMBodyMouseLeave);
+        }
+
+        const applyDMBodyEvent = () => {
+            clearTimeout(dmBodySelectorTimeout);
+            removeBodyDMEvent();
+            dmBody = null;
+            dmBodySelectorTimeout = setTimeout(() => {
+                dmBody = document.querySelector('#container-write-message .body-drm');
+                if (dmBody)
+                    dmBody.addEventListener('mouseleave', onDMBodyMouseLeave);
+            }, 200);
+        }
+
         const onUrlChanges = () => {
             const url = new URL(location.href);
             let timeout, btnToggleChannelInfo;
@@ -755,14 +777,16 @@
                     url.searchParams.get('userId')
                 ) {
                     clearTimeout(timeout);
-                    console.log(document.querySelector('#container-write-message .body-drm'));
+                    applyDMBodyEvent();
                     timeout = setTimeout(() => {
                         btnToggleChannelInfo = document.querySelector('#content-write-message > .direct-message-main .group-button-chat > div:nth-child(2)');
                         if (btnToggleChannelInfo) btnToggleChannelInfo.addEventListener('click', enableChannelInfoAnimation);
                     }, 500);
                 }
             } else {
+                clearTimeout(dmBodySelectorTimeout);
                 clearTimeout(timeout);
+                removeBodyDMEvent();
                 if (btnToggleChannelInfo) btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
                 cleanup();
                 window.removeEventListener("urlchange", onUrlChanges);
