@@ -418,7 +418,11 @@
                     "data_types": ["TRANSLATION", "SENTENCE_SPLITS", "BILINGUAL_DICTIONARY_FULL", "ROMANIZATION_SOURCE", "ROMANIZATION_TARGET"],
                 }
             );
-            return resp;
+            return ({
+                lang: targetLanguage,
+                source: text,
+                translation: resp.translation,
+            });
         } catch (e) {
             console.log('Failed', e);
             return null;
