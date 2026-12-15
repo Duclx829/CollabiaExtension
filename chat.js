@@ -389,15 +389,25 @@
     }
 
     async function showTranslation(text, target) {
-        const translations = await Promise.all([
+        const [
+            en,
+           vi
+        ] = await Promise.all([
             translateText(text, 'en'),
             translateText(text, 'vi'),
         ]);
-        console.log({
-            text,
-            translations,
-            target,
-        });
+        const div = document.createElement('div');
+        div.innerHTML =
+            `
+            En: ${en.translation}
+            Vi: ${vi.translation}
+            `;
+
+        showTooltip(
+            `translate_${new Date().getTime().toString(16)}`,
+            div,
+            pointer,
+        )
     }
 
     let ggTranslateHttp;
