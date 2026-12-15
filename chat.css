@@ -648,8 +648,6 @@ body.anti-spy .message-item:not(:hover) .MuiAvatar-img {
     border-radius: 20px !important;
     border-top: 1px solid rgb(133 130 130 / 50%) !important;
     border-right: 1px solid rgb(0 0 0 / 0%) !important;
-    margin-left: .25rem;
-    margin-right: .25rem;
     padding: 2px;
     box-sizing: border-box;
     background: var(--app-bg);
@@ -660,7 +658,6 @@ body.anti-spy .message-item:not(:hover) .MuiAvatar-img {
 
 body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     background: var(--color-message-reaction-bg) !important;
-    transform: translateY(-2px);
 }
 
 .message-item [data-theme="dark_theme"] > .wrap-emotion:not(:empty) {
