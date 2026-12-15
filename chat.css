@@ -677,9 +677,9 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     background: var(--color-message-reaction-bg) !important;
 }
 
-.message-item [data-theme="dark_theme"] > .wrap-emotion:not(:empty) {
-    border-color: transparent !important;
-}
+/*.message-item [data-theme="dark_theme"] > .wrap-emotion:not(:empty) {*/
+/*    border-color: transparent !important;*/
+/*}*/
 
 .message-item [class^="DMItemLeft_messagesContainer_"] .wrap-emotion {
     left: unset !important;
