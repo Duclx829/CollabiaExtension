@@ -76,7 +76,8 @@ const appendScript = (id, src) => {
 
     const onUrlChanges = (href, pathName) => {
         removeUnusedContentScript();
-        applyContentScript(pathName);
+        console.log(contentScript);
+        // applyContentScript(pathName);
     }
 
     const notify = () => window.dispatchEvent(new Event("urlchange"));
