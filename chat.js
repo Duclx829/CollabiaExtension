@@ -382,6 +382,11 @@
             const el = event.target;
             const parent = el.parentNode?.parentNode;
             const classNamePrefix = sessionStorage.getItem('class_prefix');
+            const selection = window.getSelection();
+            console.log(
+                selection,
+                selection.toString(),
+            )
             if (
                 parent &&
                 parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
