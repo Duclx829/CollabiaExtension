@@ -378,6 +378,7 @@
         // contextmenuOpenedByHold = true;
         // onContextMenu(target, event);
         const className = event.target.className?.toString() ?? '';
+        console.log(className);
         if (className === '') {
             const el = event.target;
             const parent = el.parentNode?.parentNode;
