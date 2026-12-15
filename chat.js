@@ -378,11 +378,12 @@
         // contextmenuOpenedByHold = true;
         // onContextMenu(target, event);
         const className = event.target.className?.toString() ?? '';
-        console.log(className);
         if (className === '') {
             const el = event.target;
             const parent = el.parentNode?.parentNode;
             const classNamePrefix = sessionStorage.getItem('class_prefix');
+            console.log({ el, parent, classNamePrefix });
+
             if (
                 parent &&
                 parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
