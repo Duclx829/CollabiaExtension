@@ -3,7 +3,6 @@
     let mouseStopThrottle = Number(localStorage.getItem('mousestop-throttle'));
     let mouseHoverThrottle = Number(localStorage.getItem('mousehover-throttle'));
     let longPressDuration = Number(localStorage.getItem('longpress-duration'));
-    let themeColor = 'cq_theme';
     let mouseStopTimeout;
     let mouseHoverTimeout;
     let leftMouseHoldTimeout;
@@ -129,12 +128,15 @@
         const className = evt.target.className?.toString() ?? '';
         console.log('[MOUSE_STOP]', {event: evt, className,})
         if (className === '') {
-            const parentClassList = evt.target.parentNode?.parentNode?.classList;
-            console.log(themeColor);
+            const el = evt.target;
+            const parentClassList = el.parentNode?.parentNode?.classList;
+            const classNamePrefix = sessionStorage.getItem('class_prefix');
             if (
                 parentClassList &&
-                parentClassList.contains('darkThemeDMItemLeft')
+                parentClassList.contains(`${classNamePrefix}DMItemLeft`) &&
+                containsJapanese(el.textContent)
             ) {
+                console.log(el.textContent)
             }
         } else if (
             className.includes('replied-text') &&
@@ -791,8 +793,10 @@
     try {
         console.log('INDEXED_DB: ', indexedDBData);
         const theme = JSON.parse(indexedDBData?.ThemeColor) ?? {};
-        if (theme.Color)
-            themeColor = theme.Color;
+        const themeColor = theme.Color;
+        const colorScheme = themeColor === 'dark_theme' ? 'dark' : 'light';
+        sessionStorage.setItem('color_scheme', colorScheme);
+        sessionStorage.setItem('class_prefix', colorScheme === 'dark' ? 'darkTheme' : 'cqTheme');
 
         document.body.setAttribute('data-theme', themeColor);
         if (themeColor === 'cq_theme') {
