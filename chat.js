@@ -15,6 +15,7 @@
     const pointer = {x: 0, y: 0};
     let contextMenu;
     let lastMiddleClickTime = 0;
+    let leftMouseDown = false;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
     if (!longPressDuration) localStorage.setItem('longpress-duration', longPressDuration = 500);
@@ -126,7 +127,7 @@
             return;
 
         const className = evt.target.className?.toString() ?? '';
-        console.log('[MOUSE_STOP]', {event: evt, className,})
+        console.log('[MOUSE_STOP]', {event: evt, className, leftMouseDown});
         if (className === '') {
             const el = evt.target;
             const parent = el.parentNode?.parentNode;
@@ -293,6 +294,10 @@
         //     leftMouseHoldTimeout = setTimeout(() => onLeftMouseHold(event.target, event), 350);
         //     return;
         // }
+        if (event.button === 0) {
+            leftMouseDown = true;
+            return;
+        }
 
         if (event.button === 1) {
             event.preventDefault();
@@ -302,6 +307,7 @@
 
     const onMouseUp = (event) => {
         if (event.button === 0) {
+            leftMouseDown = false;
             // if (
             //     !contextmenuOpenedByHold &&
             //     contextMenu &&
@@ -363,10 +369,10 @@
             middleClickLongpressTimeout = setTimeout(() => downloadImage(target?.src), longPressDuration);
     }
 
-    function onLeftMouseHold(target, event) {
-        contextmenuOpenedByHold = true;
-        onContextMenu(target, event);
-    }
+    // function onLeftMouseHold(target, event) {
+    //     contextmenuOpenedByHold = true;
+    //     onContextMenu(target, event);
+    // }
 
     function onSidebarContextMenu(event) {
         requestAnimationFrame(() => {
