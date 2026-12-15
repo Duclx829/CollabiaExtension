@@ -397,11 +397,7 @@
             translateText(text, 'vi'),
         ]);
         const div = document.createElement('div');
-        div.innerHTML =
-            `
-            En: ${en.translation}
-            Vi: ${vi.translation}
-            `;
+        div.innerHTML = `<span style="color: var(--color-message-focused-border)">En:</span> <span>${en.translation}</span><br/><span style="color: var(--color-message-focused-border)">Vi:</span> <span>${vi.translation}</span>`;
 
         showTooltip(
             `translate_${new Date().getTime().toString(16)}`,
