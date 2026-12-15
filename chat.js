@@ -420,7 +420,7 @@
         ]);
         const div = document.createElement('div');
         multipleTranslations
-            ? div.innerHTML = `<span style="color: var(--color-message-focused-border)">En:</span> <span>${en.translation}</span><br/><hr style="width: 80%; margin: 1rem auto"/><span style="color: var(--color-message-focused-border)">Vi:</span> <span>${vi.translation}</span>`;
+            ? div.innerHTML = `<span style="color: var(--color-message-focused-border)">En:</span> <span>${en.translation}</span><br/><hr style="width: 80%; margin: 1rem auto"/><span style="color: var(--color-message-focused-border)">Vi:</span> <span>${vi.translation}</span>`
             : div.innerHTML = `<span style="color: var(--color-message-focused-border)">Vi:</span> <span>${vi.translation}</span>`;
 
         showTooltip(
