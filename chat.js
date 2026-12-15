@@ -658,7 +658,7 @@
         }, 500);
     }
 
-    let messageContainer, showSTOButton = false;
+    let messageContainer, showSTOButton = false, urlChangeCount = 0;
     const handleMsgContainerScroll = (e) => {
         // requestAnimationFrame(() => {
         //     const scrollHeight = e.target.scrollHeight;
@@ -723,6 +723,11 @@
             if (sidebarContainer) return;
 
             requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (
+                    urlChangeCount === 0 &&
+                    dmBody === undefined
+                ) onUrlChanges();
+
                 if (sidebarContainer) return;
 
                 sidebarContainer = document.querySelector('#side-bar-message .container-side-bar-search');
@@ -739,6 +744,7 @@
         const chatPathName = new URL(location.href).pathname;
         let dmBodySelectorTimeout, dmBody;
         const onDMBodyMouseLeave = (e) => {
+            clearTimeout(mouseStopTimeout);
             console.log('_______LEAVE');
         }
 
@@ -760,6 +766,7 @@
         }
 
         const onUrlChanges = () => {
+            ++urlChangeCount;
             const url = new URL(location.href);
             let timeout, btnToggleChannelInfo;
             const enableChannelInfoAnimation = () => {
