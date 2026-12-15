@@ -137,7 +137,7 @@
                 parent &&
                 parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
                 containsJapanese(el.textContent)
-            ) showTranslation(el.textContent, parent);
+            ) showTranslation(window.getSelection().toString() || el.textContent, parent);
         } else if (
             className.includes('replied-text') &&
             !evt.target.querySelector('.cqThemeDeleteMessage')
@@ -382,16 +382,11 @@
             const el = event.target;
             const parent = el.parentNode?.parentNode;
             const classNamePrefix = sessionStorage.getItem('class_prefix');
-            const selection = window.getSelection();
-            console.log(
-                selection,
-                selection.toString(),
-            )
             if (
                 parent &&
                 parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
                 el.textContent
-            ) showTranslation(el.textContent, parent, false);
+            ) showTranslation(window.getSelection().toString() || el.textContent, parent, false);
         }
     }
 
