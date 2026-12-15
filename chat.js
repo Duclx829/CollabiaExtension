@@ -797,7 +797,6 @@
         const colorScheme = themeColor === 'dark_theme' ? 'dark' : 'light';
         sessionStorage.setItem('color_scheme', colorScheme);
         sessionStorage.setItem('class_prefix', colorScheme === 'dark' ? 'darkTheme' : 'cqTheme');
-        chrome.storage.local.set('test', new Date().getTime());
 
         document.body.setAttribute('data-theme', themeColor);
         if (themeColor === 'cq_theme') {
