@@ -15,7 +15,6 @@
     const pointer = {x: 0, y: 0};
     let contextMenu;
     let lastMiddleClickTime = 0;
-    let leftMouseDown = false;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
     if (!longPressDuration) localStorage.setItem('longpress-duration', longPressDuration = 500);
@@ -94,6 +93,7 @@
 
     const onScroll = (event) => {
         if (contextMenu) closeContextMenu();
+        clearTimeout(leftMouseHoldTimeout);
         clearTimeout(mouseStopTimeout);
         resetMiddleClickLongPress();
     }
@@ -102,6 +102,7 @@
         pointer.x = evt.clientX;
         pointer.y = evt.clientY;
         resetMiddleClickLongPress();
+        clearTimeout(leftMouseHoldTimeout);
         clearTimeout(mouseStopTimeout);
         clearTimeout(mouseHoverTimeout);
         mouseStopTimeout = setTimeout(() => onMouseStop(evt), mouseStopThrottle);
@@ -127,7 +128,7 @@
             return;
 
         const className = evt.target.className?.toString() ?? '';
-        console.log('[MOUSE_STOP]', {event: evt, className, leftMouseDown});
+        console.log('[MOUSE_STOP]', {event: evt, className});
         if (className === '') {
             const el = evt.target;
             const parent = el.parentNode?.parentNode;
@@ -178,6 +179,7 @@
 
     const onContextMenu = (event) => {
         const target = event.target;
+        clearTimeout(leftMouseHoldTimeout);
         clearTimeout(mouseStopTimeout);
         resetMiddleClickLongPress();
         console.log('[MOUSE_EVENT]: ContextMenu', event);
@@ -295,7 +297,8 @@
         //     return;
         // }
         if (event.button === 0) {
-            leftMouseDown = true;
+            clearTimeout(leftMouseHoldTimeout);
+            leftMouseHoldTimeout = setTimeout(() => onLeftMouseHold(event), longPressDuration);
             return;
         }
 
@@ -307,7 +310,7 @@
 
     const onMouseUp = (event) => {
         if (event.button === 0) {
-            leftMouseDown = false;
+            clearTimeout(leftMouseHoldTimeout);
             // if (
             //     !contextmenuOpenedByHold &&
             //     contextMenu &&
@@ -341,7 +344,9 @@
         lastMiddleClickTime = Date.now();
 
         if (!target) return;
+
         const className = target.className?.toString() ?? '';
+        clearTimeout(leftMouseHoldTimeout);
         clearTimeout(mouseStopTimeout);
         const sidebarItem = target.closest('.dm-side-bar-item');
         if (!!sidebarItem) {
@@ -369,10 +374,21 @@
             middleClickLongpressTimeout = setTimeout(() => downloadImage(target?.src), longPressDuration);
     }
 
-    // function onLeftMouseHold(target, event) {
-    //     contextmenuOpenedByHold = true;
-    //     onContextMenu(target, event);
-    // }
+    function onLeftMouseHold(event) {
+        // contextmenuOpenedByHold = true;
+        // onContextMenu(target, event);
+        const className = event.target.className?.toString() ?? '';
+        if (className === '') {
+            const el = event.target;
+            const parent = el.parentNode?.parentNode;
+            const classNamePrefix = sessionStorage.getItem('class_prefix');
+            if (
+                parent &&
+                parent.classList?.contains(`${classNamePrefix}DMItemLeft`) &&
+                containsJapanese(el.textContent)
+            ) console.log(el.textContent);
+        }
+    }
 
     function onSidebarContextMenu(event) {
         requestAnimationFrame(() => {
