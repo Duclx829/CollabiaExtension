@@ -3,6 +3,7 @@
     let mouseStopThrottle = Number(localStorage.getItem('mousestop-throttle'));
     let mouseHoverThrottle = Number(localStorage.getItem('mousehover-throttle'));
     let longPressDuration = Number(localStorage.getItem('longpress-duration'));
+    let themeColor = 'cq_theme';
     let mouseStopTimeout;
     let mouseHoverTimeout;
     let leftMouseHoldTimeout;
@@ -127,7 +128,15 @@
 
         const className = evt.target.className?.toString() ?? '';
         console.log('[MOUSE_STOP]', {event: evt, className,})
-        if (
+        if (className === '') {
+            const parentClassList = evt.target.parentNode?.parentNode?.classList;
+            console.log(themeColor);
+            if (
+                parentClassList &&
+                parentClassList.contains('darkThemeDMItemLeft')
+            ) {
+            }
+        } else if (
             className.includes('replied-text') &&
             !evt.target.querySelector('.cqThemeDeleteMessage')
         ) showTooltip(`reply-preview_${new Date().getTime().toString(16)}`, evt.target, pointer);
@@ -463,6 +472,10 @@
         }
     }
 
+    function containsJapanese(str) {
+        return /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF66-\uFF9F]/.test(str);
+    }
+
     function imgPreviewEvent(node) {
         const id = btoa(node.getAttribute('src') ?? '');
         if (modalInfo[id] != null) return;
@@ -778,7 +791,9 @@
     try {
         console.log('INDEXED_DB: ', indexedDBData);
         const theme = JSON.parse(indexedDBData?.ThemeColor) ?? {};
-        const themeColor = theme.Color || 'cq_theme';
+        if (theme.Color)
+            themeColor = theme.Color;
+
         document.body.setAttribute('data-theme', themeColor);
         if (themeColor === 'cq_theme') {
             const darkThemeStyleSheet = document.querySelector('#dark_theme_variable');
