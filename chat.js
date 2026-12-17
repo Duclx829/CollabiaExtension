@@ -949,10 +949,10 @@
                 </svg>`;
 
                 borderImage.setAttribute("href", createSVGData(texture));
-                borderImage.setAttribute("x", Math.trunc(-width / 2));
-                borderImage.setAttribute("y", Math.trunc(-height / 2));
-                borderImage.setAttribute("width", Math.trunc(width * 2));
-                borderImage.setAttribute("height", Math.trunc(height * 2));
+                borderImage.setAttribute("x", -width / 2);
+                borderImage.setAttribute("y", -height / 2);
+                borderImage.setAttribute("width", width * 2);
+                borderImage.setAttribute("height", height * 2);
             }
 
             const observer = new ResizeObserver(entries => {
