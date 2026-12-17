@@ -961,7 +961,7 @@
 
                 previousWidth = width;
                 previousHeight = height;
-                const { blur, displacement, displacementBlur, displacementScale, finalBlur } = CONFIG;
+                const { blur, displacement, displacementBlur: dBlur, displacementScale, finalBlur } = CONFIG;
                 const padding = Math.ceil(blur * CONFIG.filterPadding + displacement + finalBlur * 3);
 
                 // Filter region
@@ -975,7 +975,7 @@
                 });
 
                 // Update blur and displacement
-                displacementBlur.setAttribute("stdDeviation", displacementBlur);
+                displacementBlur.setAttribute("stdDeviation", dBlur);
                 displacementMap.setAttribute("scale", displacementScale);
 
                 // Generate texture only when dimensions change.
