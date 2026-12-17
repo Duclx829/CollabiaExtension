@@ -762,30 +762,49 @@
         if (liquidGlassFilterElement) return;
 
         liquidGlassFilterElement = createSvgElement("svg", {
-            id: "liquid-glass-filter",
-            xmlns: SVG_NS
+            xmlns: SVG_NS,
+            style: "position: absolute; width: 0; height: 0; pointerEvents: none",
         });
-        const filter = createSvgElement("filter", { id: "liquid-glass" });
-        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "5" });
-        const transfer = createSvgElement("feComponentTransfer");
+        const filter = createSvgElement("filter", {
+            id: "liquid-glass",
+            filterUnits: "userSpaceOnUse",
+            primitiveUnits: "userSpaceOnUse",
+        });
+        const border = createSvgElement("feImage", {
+            id: "glass-border",
+            result: "border-tex",
+        });
+        const displacementBlur = createSvgElement("feGaussianBlur", {
+            id: "displacement-blur",
+            in: "border-tex",
+            stdDeviation: "40",
+            result: "blurred-map",
+        });
+        const transfer = createSvgElement("feComponentTransfer", {
+            in: "blurred-map",
+            result: "dispMap",
+        });
         const alpha = createSvgElement("feFuncA", {
             type: "discrete",
-            tableValues: "0 1"
+            tableValues: "0 1 1 1 1 1 1 1 1",
         });
-
         transfer.appendChild(alpha);
-        filter.appendChild(blur);
+        const displacementMap = createSvgElement("feDisplacementMap", {
+            id: "displacement-map",
+            in: "SourceGraphic",
+            in2: "dispMap",
+            scale: "40",
+            xChannelSelector: "R",
+            yChannelSelector: "G",
+        });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "5" });
+
+        filter.appendChild(border);
+        filter.appendChild(displacementBlur);
         filter.appendChild(transfer);
+        filter.appendChild(displacementMap);
+        filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
-        Object.assign(
-            liquidGlassFilterElement.style,
-            {
-                position: 'absolute',
-                width: 0,
-                height: 0,
-                pointerEvents: 'none',
-            }
-        );
         document.body.append(liquidGlassFilterElement);
     }
 
