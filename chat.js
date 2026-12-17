@@ -934,7 +934,7 @@
                 displacementBlur: 35,
                 finalBlur: 0.3,
                 filterPadding: 3,
-                textureScale: 2
+                textureScale: 2,
                 displacementScale: 40,
             };
 
