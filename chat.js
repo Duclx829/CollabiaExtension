@@ -972,20 +972,10 @@
             //     refractionStrength: 0.35,
             // };
             const CONFIG = {
-                // blur: 2,
-                // displacement: 45,
-                // displacementBlur: 40,
-                // // displacementBlur: 10,
-                // finalBlur: 0.15,
-                // filterPadding: 3,
-                // textureScale: 2,
-                // displacementScale: 65,
-                //
-                // refractionBand: 35,
-                // refractionStrength: 0.35,
                 blur: 2,
                 displacement: 45,
-                displacementBlur: 1, // Was 40
+                displacementBlur: 40,
+                // displacementBlur: 10,
                 finalBlur: 0.15,
                 filterPadding: 3,
                 textureScale: 2,
@@ -1007,65 +997,7 @@
                 for (const [key, value] of Object.entries(attributes))
                     element.setAttribute(key, value);
             }
-            function showDisplacementChannels(texture) {
-                const img = new Image();
 
-                img.onload = () => {
-                    const canvas = document.createElement("canvas");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0);
-
-                    const original = ctx.getImageData(
-                        0, 0, canvas.width, canvas.height
-                    );
-
-                    const createChannel = (channel) => {
-                        const output = ctx.createImageData(
-                            canvas.width,
-                            canvas.height
-                        );
-
-                        for (let i = 0; i < original.data.length; i += 4) {
-                            const value = original.data[i + channel];
-
-                            output.data[i] = value;
-                            output.data[i + 1] = value;
-                            output.data[i + 2] = value;
-                            output.data[i + 3] = 255;
-                        }
-
-                        return output;
-                    };
-
-                    [0, 1].forEach((channel, index) => {
-                        const preview = document.createElement("canvas");
-                        preview.width = canvas.width;
-                        preview.height = canvas.height;
-
-                        preview.getContext("2d").putImageData(
-                            createChannel(channel), 0, 0
-                        );
-
-                        preview.style.cssText = `
-                position: fixed;
-                top: ${20 + index * 180}px;
-                left: 20px;
-                width: 500px;
-                height: auto;
-                z-index: 999999;
-                border: 2px solid ${index ? "green" : "red"};
-                background: white;
-            `;
-
-                        document.body.appendChild(preview);
-                    });
-                };
-
-                img.src = texture;
-            }
             function createDisplacementMap(width, height, padding, radius, band, strength) {
                 const canvas = document.createElement("canvas");
                 canvas.width = Math.ceil(width + padding * 2);
@@ -1120,19 +1052,8 @@
                         const index = (py * canvas.width + px) * 4;
                         // 128 = neutral displacement
                         data[index] = Math.round(128 + displacementX * 255);
-                        // data[index + 1] = Math.round(128 + displacementY * 255);
-                        // data[index + 2] = 128;
-                        data[index] = clamp(
-                            Math.round(128 + displacementX * 255),
-                            0,
-                            255
-                        );
-
-                        data[index + 1] = clamp(
-                            Math.round(128 + displacementY * 255),
-                            0,
-                            255
-                        );
+                        data[index + 1] = Math.round(128 + displacementY * 255);
+                        data[index + 2] = 128;
                         data[index + 3] = 255;
                     }
                 }
@@ -1166,8 +1087,6 @@
                     CONFIG.refractionBand,
                     CONFIG.refractionStrength
                 );
-                showDisplacementChannels(texture);
-
                 // Filter region
                 setAttributes(filter, {
                     x: -padding,
@@ -1200,7 +1119,7 @@
                 //     preserveAspectRatio: "none"
                 // });
                 setAttributes(borderImage, {
-                    href: createSVGData(texture),
+                    href: texture,
                     x: -padding,
                     y: -padding,
                     width: width + padding * 2,
