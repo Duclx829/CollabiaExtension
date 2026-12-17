@@ -931,9 +931,11 @@
             const CONFIG = {
                 blur: 24,
                 displacement: 28,
-                finalBlur: 2,
+                displacementBlur: 35,
+                finalBlur: 0.3,
                 filterPadding: 3,
                 textureScale: 2
+                displacementScale: 40,
             };
 
             let previousWidth = 0;
@@ -959,7 +961,7 @@
 
                 previousWidth = width;
                 previousHeight = height;
-                const { blur, displacement, finalBlur } = CONFIG;
+                const { blur, displacement, displacementBlur, displacementScale, finalBlur } = CONFIG;
                 const padding = Math.ceil(blur * CONFIG.filterPadding + displacement + finalBlur * 3);
 
                 // Filter region
@@ -973,8 +975,8 @@
                 });
 
                 // Update blur and displacement
-                displacementBlur.setAttribute("stdDeviation", blur);
-                displacementMap.setAttribute("scale", displacement);
+                displacementBlur.setAttribute("stdDeviation", displacementBlur);
+                displacementMap.setAttribute("scale", displacementScale);
 
                 // Generate texture only when dimensions change.
                 const texture = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"> 
