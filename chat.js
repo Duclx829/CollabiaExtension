@@ -809,7 +809,7 @@
 
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
-        filter.appendChild(transfer);
+        // filter.appendChild(transfer);
         filter.appendChild(displacementMap);
         filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
