@@ -956,8 +956,8 @@
             }
 
             const observer = new ResizeObserver(entries => {
-                console.log(entry);
                 const entry = entries[0];
+                console.log(entry);
                 if (!entry) return;
 
                 cancelAnimationFrame(resizeFrame);
