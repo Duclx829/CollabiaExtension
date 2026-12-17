@@ -1119,7 +1119,7 @@
                 //     preserveAspectRatio: "none"
                 // });
                 setAttributes(borderImage, {
-                    href: texture,
+                    href: createSVGData(texture),
                     x: -padding,
                     y: -padding,
                     width: width + padding * 2,
