@@ -1108,6 +1108,31 @@
                     CONFIG.refractionBand,
                     CONFIG.refractionStrength
                 );
+                const preview = new Image();
+
+                preview.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = preview.width;
+                    canvas.height = preview.height;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(preview, 0, 0);
+
+                    canvas.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        width: 500px;
+        height: auto;
+        z-index: 999999;
+        border: 1px solid red;
+        background: white;
+    `;
+
+                    document.body.appendChild(canvas);
+                };
+
+                preview.src = texture;
                 // Filter region
                 setAttributes(filter, {
                     x: -padding,
