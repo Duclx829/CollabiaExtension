@@ -949,15 +949,14 @@
                 </svg>`;
 
                 borderImage.setAttribute("href", createSVGData(texture));
-                borderImage.setAttribute("x", Math.abs(-width / 2));
-                borderImage.setAttribute("y", Math.abs(-height / 2));
-                borderImage.setAttribute("width", Math.abs(width * 2));
-                borderImage.setAttribute("height", Math.abs(height * 2));
+                borderImage.setAttribute("x", Math.trunc(-width / 2));
+                borderImage.setAttribute("y", Math.trunc(-height / 2));
+                borderImage.setAttribute("width", Math.trunc(width * 2));
+                borderImage.setAttribute("height", Math.trunc(height * 2));
             }
 
             const observer = new ResizeObserver(entries => {
                 const entry = entries[0];
-                console.log(entry);
                 if (!entry) return;
 
                 cancelAnimationFrame(resizeFrame);
@@ -969,7 +968,6 @@
 
             observer.observe(glass);
             const rect = glass.getBoundingClientRect();
-            console.log(rect);
             updateFilter(rect.width, rect.height);
             window.addEventListener("pagehide", () => {
                 observer.disconnect();
