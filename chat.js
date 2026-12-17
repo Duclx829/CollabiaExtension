@@ -434,11 +434,18 @@
     }
 
     let ggTranslateHttp;
-    if (HttpClient)
+    if (typeof HttpClient !== 'undefined')
         ggTranslateHttp = new HttpClient(`https://translate-pa.googleapis.com/v1`);
 
     async function translateText(text, targetLanguage) {
         try {
+            if (!ggTranslateHttp) {
+                if (typeof HttpClient === 'undefined')
+                    return;
+
+                ggTranslateHttp = new HttpClient(`https://translate-pa.googleapis.com/v1`);
+            }
+
             const resp = await ggTranslateHttp.get(
                 '/translate',
                 {
@@ -965,11 +972,11 @@
             //     refractionStrength: 0.35,
             // };
             const CONFIG = {
-                blur: 3,
+                blur: 1.2,
                 displacement: 28,
                 displacementBlur: 35,
                 // displacementBlur: 10,
-                finalBlur: 0.2,
+                finalBlur: 0.15,
                 filterPadding: 3,
                 textureScale: 2,
                 displacementScale: 40,
