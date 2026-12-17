@@ -746,11 +746,37 @@
         // })
     }
 
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const createSvgElement = (tag, attributes = {}) => {
+        const element = document.createElementNS(SVG_NS, tag);
+
+        Object.entries(attributes).forEach(([key, value]) => {
+            element.setAttribute(key, value);
+        });
+
+        return element;
+    };
+
     const createLQFElement = () => {
         if (liquidGlassFilterElement) return;
 
-        liquidGlassFilterElement = document.createElement("svg");
-        liquidGlassFilterElement.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        liquidGlassFilterElement = createSvgElement("svg", {
+            id: "liquid-glass-filter",
+            xmlns: SVG_NS
+        });
+        const filter = createSvgElement("filter", { id: "liquid-glass" });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "5" });
+        const transfer = createSvgElement("feComponentTransfer");
+        const alpha = createSvgElement("feFuncA", {
+            type: "discrete",
+            tableValues: "0 1"
+        });
+
+        transfer.appendChild(alpha);
+        filter.appendChild(blur);
+        filter.appendChild(transfer);
+        liquidGlassFilterElement.appendChild(filter);
         Object.assign(
             liquidGlassFilterElement.style,
             {
@@ -760,17 +786,6 @@
                 pointerEvents: 'none',
             }
         );
-        liquidGlassFilterElement.innerHTML = `<defs> 
-            <filter id="liquid-glass" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse">
-                <feImage id="glass-border" result="border-tex"/>
-                <feGaussianBlur id="displacement-blur" in="border-tex" stdDeviation="24" result="blurred-map"/>
-                <feComponentTransfer in="blurred-map" result="dispMap">
-                    <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/>
-                </feComponentTransfer>
-                <feDisplacementMap id="displacement-map" in="SourceGraphic" in2="dispMap" scale="28" xChannelSelector="R" yChannelSelector="G"/>
-                <feGaussianBlur stdDeviation="2" />
-            </filter>
-        </defs>`;
         document.body.append(liquidGlassFilterElement);
     }
 
