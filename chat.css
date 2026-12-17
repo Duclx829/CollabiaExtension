@@ -1249,7 +1249,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 
 .chat-input-messages > .d-flex.w-100 > div:first-child,
 .chat-input-messages #chat-toolbar-section,
-.chat-input-messages .chat-input-wrapper .form-input,
+/*.chat-input-messages .chat-input-wrapper .form-input,*/
 .chat-input-messages > .d-flex.w-100 > .btn {
     background: color-mix(in srgb, var(--c-glass-dm-input) 12%, transparent);
     backdrop-filter: blur(8px) saturate(var(--saturation));
@@ -1265,6 +1265,37 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
         inset 2px -6.5px 1px -4px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 10%), transparent),
         0px 1px 5px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 10%), transparent),
         0px 6px 16px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 8%), transparent);
+}
+
+.chat-input-messages .chat-input-wrapper .form-input {
+    background: var(--liquid-glass-bg);
+    border: 1px solid var(--liquid-glass-border);
+    box-shadow: var( --liquid-glass-shadow) !important;
+    backdrop-filter: url(#liquid-glass);
+    -webkit-backdrop-filter: url(#liquid-glass);
+    overflow: hidden;
+    touch-action: pan-y;
+    isolation: isolate;
+}
+
+.chat-input-messages .chat-input-wrapper .form-input::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--liquid-glass-reflection);
+    mix-blend-mode: screen;
+}
+
+.chat-input-messages .chat-input-wrapper .form-input::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: var(--liquid-glass-inner-glow);
+    mix-blend-mode: overlay;
 }
 
 /*.chat-input-messages .chat-input-wrapper {*/
@@ -1385,7 +1416,8 @@ body > .popover[role="tooltip"] .dialog-hover-group-container {
 }
 
 .chat-input-wrapper .form-input .input-group {
-    max-height: max(40svh, 300px) !important;
+    /*max-height: max(40svh, 300px) !important;*/
+    max-height: max(15svh, 70px) !important;
 }
 
 .chat-input-wrapper .form-input .input-group .cqThemeTagPeopleLeft {

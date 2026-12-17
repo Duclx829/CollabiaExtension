@@ -15,6 +15,9 @@
     const pointer = {x: 0, y: 0};
     let contextMenu;
     let lastMiddleClickTime = 0;
+    let liquidGlassFilterElement;
+    let messageInput;
+    let enableLGFrame;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
     if (!longPressDuration) localStorage.setItem('longpress-duration', longPressDuration = 500);
@@ -743,6 +746,36 @@
         // })
     }
 
+    const createLQFElement = () => {
+        if (liquidGlassFilterElement) return;
+
+        liquidGlassFilterElement = document.createElement("svg");
+        liquidGlassFilterElement.id = "liquid-glass-filter";
+        liquidGlassFilterElement.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        Object.assign(
+            liquidGlassFilterElement.style,
+            {
+                position: 'absolute',
+                width: 0,
+                height: 0,
+                pointerEvents: 'none',
+            }
+        );
+        liquidGlassFilterElement.innerHTML = `<defs> 
+            <filter id="liquid-glass" x="-10%" y="-10%" width="120%" height="120%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feImage id="glass-border" result="border-tex"/>
+                <feGaussianBlur id="displacement-blur" in="border-tex" stdDeviation="14" result="blurred-map"/>
+                <feComponentTransfer in="blurred-map" result="dispMap">
+                    <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/>
+                </feComponentTransfer>
+                <feDisplacementMap id="displacement-map" in="SourceGraphic" in2="dispMap" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+                <feGaussianBlur stdDeviation="1.2"/>
+            </filter>
+        </defs> 
+        `;
+        document.body.append(liquidGlassFilterElement);
+    }
+
     const cleanup = () => {
         clearTimeout(mouseStopTimeout);
         clearTimeout(mouseHoverTimeout);
@@ -759,6 +792,7 @@
         document.body.removeEventListener('keydown', onKeydown, true);
         if (sidebarContainer) sidebarContainer.removeEventListener('contextmenu', onSidebarContextMenu);
         if (messageContainer) messageContainer.removeEventListener('scroll', handleMsgContainerScroll);
+        if (liquidGlassFilterElement) liquidGlassFilterElement.remove();
     }
 
     if (document.body) {
@@ -769,6 +803,8 @@
         document.body.addEventListener('mouseup', onMouseUp);
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
+
+        createLQFElement();
 
         const chatFrameBgImgUrl =
             getComputedStyle(document.documentElement)
@@ -833,10 +869,115 @@
             }, 200);
         }
 
+        const enableLiquidGlass = () => {
+            if (messageInput) return;
+
+            messageInput = document.querySelector('#container-write-message .form-input');
+            if(!messageInput) return;
+
+            const glass = messageInput;
+            const filter = document.getElementById("liquid-glass");
+            const borderImage = document.getElementById("glass-border");
+            const displacementBlur = document.getElementById("displacement-blur");
+            const displacementMap = document.getElementById("displacement-map");
+            if (!glass || !filter || !borderImage || !displacementBlur || !displacementMap) {
+                console.log(
+                    "[ERROR]: Liquid Glass: Missing elements.",
+                    !glass ? "#glass" :
+                        !filter ? "#filter" :
+                            !borderImage ? "#borderImage" :
+                                !displacementBlur ? "#displacementBlur" :
+                                    !displacementMap ? "#displacementMap" :
+                                        ""
+                );
+                return;
+            }
+
+            const CONFIG = {
+                blur: 14,
+                displacement: 28,
+                finalBlur: 1.2,
+                filterPadding: 12
+            };
+
+            let previousWidth = 0;
+            let previousHeight = 0;
+            let resizeFrame = null;
+
+            function createSVGData(svg) {
+                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+            }
+
+            function updateFilter(width, height) {
+                if (!width || !height) return;
+
+                if (
+                    Math.abs(width - previousWidth) < 0.5 &&
+                    Math.abs(height - previousHeight) < 0.5
+                ) return;
+
+                previousWidth = width;
+                previousHeight = height;
+                const { blur, displacement, filterPadding } = CONFIG;
+                const padding = Math.ceil(blur * 2 + displacement + filterPadding);
+
+                // Update filter region.
+                const filterAttributes = {
+                    x: -padding,
+                    y: -padding,
+                    width: width + padding * 2,
+                    height: height + padding * 2
+                };
+
+                for (const [key, value] of Object.entries(filterAttributes))
+                    filter.setAttribute(key, value);
+
+                // Update displacement parameters.
+                displacementBlur.setAttribute("stdDeviation", blur);
+                displacementMap.setAttribute("scale", displacement);
+
+                // Generate texture only on dimension changes.
+                const texture = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+                  <rect width="50%" height="50%" fill="black"/>
+                  <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/> 
+                  <rect y="50%" width="50%" height="50%" fill="green"/> 
+                  <rect x="50%" width="50%" height="50%" fill="red"/> 
+                </svg>`;
+
+                borderImage.setAttribute("href", createSVGData(texture));
+                borderImage.setAttribute("x", Math.abs(-width / 2));
+                borderImage.setAttribute("y", Math.abs(-height / 2));
+                borderImage.setAttribute("width", Math.abs(width * 2));
+                borderImage.setAttribute("height", Math.abs(height * 2));
+            }
+
+            const observer = new ResizeObserver(entries => {
+                const entry = entries[0];
+                if (!entry) return;
+
+                cancelAnimationFrame(resizeFrame);
+                resizeFrame = requestAnimationFrame(() => {
+                    const rect = entry.contentRect;
+                    updateFilter(rect.width, rect.height);
+                });
+            });
+
+            observer.observe(glass);
+            const rect = glass.getBoundingClientRect();
+            updateFilter(rect.width, rect.height);
+            window.addEventListener("pagehide", () => {
+                observer.disconnect();
+                cancelAnimationFrame(resizeFrame);
+            }, { once: true });
+        }
+
         const onUrlChanges = () => {
             ++urlChangeCount;
             const url = new URL(location.href);
             let timeout, btnToggleChannelInfo;
+            cancelAnimationFrame(enableLGFrame);
+            enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
             const enableChannelInfoAnimation = () => {
                 const dmContainer = document.querySelector('#content-write-message > .direct-message-main');
                 if (dmContainer) {
@@ -858,6 +999,7 @@
                     }, 500);
                 }
             } else {
+                cancelAnimationFrame(enableLGFrame);
                 clearTimeout(dmBodySelectorTimeout);
                 clearTimeout(timeout);
                 removeBodyDMEvent();

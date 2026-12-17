@@ -103,4 +103,11 @@
     --ctxmenu-item-bg-hover: #645f5866;
 
     --glass-item-hover-bg: #cbbca92e;
+
+    --liquid-glass-bg: rgba(25, 25, 30, 0.16);
+    --liquid-glass-border: rgba(255, 255, 255, 0.22);
+    --liquid-glass-highlight: rgba(255, 255, 255, 0.28);
+    --liquid-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 1px var(--liquid-glass-highlight), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+    --liquid-glass-reflection: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 35%, transparent 65%, rgba(255, 255, 255, 0.15));
+    --liquid-glass-inner-glow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.15);
 }
