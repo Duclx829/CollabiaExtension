@@ -870,11 +870,13 @@
         }
 
         const enableLiquidGlass = () => {
-            if (messageInput) return;
+            if (messageInput && messageInput.id === 'dm-input')
+                return;
 
             messageInput = document.querySelector('#container-write-message .form-input');
             if(!messageInput) return;
 
+            messageInput.id = 'dm-input';
             const glass = messageInput;
             const filter = document.getElementById("liquid-glass");
             const borderImage = document.getElementById("glass-border");
@@ -954,6 +956,7 @@
             }
 
             const observer = new ResizeObserver(entries => {
+                console.log(entry);
                 const entry = entries[0];
                 if (!entry) return;
 
@@ -966,6 +969,7 @@
 
             observer.observe(glass);
             const rect = glass.getBoundingClientRect();
+            console.log(rect);
             updateFilter(rect.width, rect.height);
             window.addEventListener("pagehide", () => {
                 observer.disconnect();

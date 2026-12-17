@@ -1267,7 +1267,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
         0px 6px 16px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 8%), transparent);
 }
 
-.chat-input-messages .chat-input-wrapper .form-input {
+.chat-input-messages .chat-input-wrapper .form-input#dm-input {
     background: var(--liquid-glass-bg);
     border: 1px solid var(--liquid-glass-border);
     box-shadow: var( --liquid-glass-shadow) !important;
@@ -1278,7 +1278,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     isolation: isolate;
 }
 
-.chat-input-messages .chat-input-wrapper .form-input::before {
+.chat-input-messages .chat-input-wrapper .form-input#dm-input::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -1288,7 +1288,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     mix-blend-mode: screen;
 }
 
-.chat-input-messages .chat-input-wrapper .form-input::after {
+.chat-input-messages .chat-input-wrapper .form-input#dm-input::after {
     content: "";
     position: absolute;
     inset: 0;
