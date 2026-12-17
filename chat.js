@@ -788,14 +788,14 @@
         //     type: "discrete",
         //     tableValues: "0 1 1 1 1 1 1 1 1",
         // });
-        const displacementMap = createSvgElement("feDisplacementMap", {
-            id: "displacement-map",
-            in: "SourceGraphic",
-            in2: "blurred-map",
-            scale: "40",
-            xChannelSelector: "R",
-            yChannelSelector: "G",
-        });
+        // const displacementMap = createSvgElement("feDisplacementMap", {
+        //     id: "displacement-map",
+        //     in: "SourceGraphic",
+        //     in2: "blurred-map",
+        //     scale: "40",
+        //     xChannelSelector: "R",
+        //     yChannelSelector: "G",
+        // });
         // transfer.appendChild(alpha);
         // const displacementMap = createSvgElement("feDisplacementMap", {
         //     id: "displacement-map",
@@ -810,6 +810,21 @@
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
         // filter.appendChild(transfer);
+        const backdropBlur = createSvgElement("feGaussianBlur", {
+            id: "backdrop-blur",
+            in: "SourceGraphic",
+            stdDeviation: "4",
+            result: "backdrop-blurred"
+        });
+        filter.appendChild(backdropBlur);
+        const displacementMap = createSvgElement("feDisplacementMap", {
+            id: "displacement-map",
+            in: "backdrop-blurred",
+            in2: "blurred-map",
+            scale: "40",
+            xChannelSelector: "R",
+            yChannelSelector: "G",
+        });
         filter.appendChild(displacementMap);
         filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
@@ -936,11 +951,24 @@
                 return;
             }
 
+            // const CONFIG = {
+            //     blur: 24,
+            //     displacement: 28,
+            //     // displacementBlur: 35,
+            //     displacementBlur: 6,
+            //     finalBlur: 0.3,
+            //     filterPadding: 3,
+            //     textureScale: 2,
+            //     displacementScale: 40,
+            //
+            //     refractionBand: 35,
+            //     refractionStrength: 0.35,
+            // };
             const CONFIG = {
-                blur: 24,
+                blur: 4,
                 displacement: 28,
                 // displacementBlur: 35,
-                displacementBlur: 6,
+                displacementBlur: 10,
                 finalBlur: 0.3,
                 filterPadding: 3,
                 textureScale: 2,

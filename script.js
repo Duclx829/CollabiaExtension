@@ -34,7 +34,7 @@ const appendScript = (id, src) => {
         const script =
             Object.assign(
                 document.createElement("script"),
-                {src: `${src}?v=${SHA_SHORTEN}`, type: 'text/javascript', id},
+                {src: `${src}?v=${SHA_SHORTEN}`, type: 'text/javascript', id, defer: true},
             );
         (document.body || document.documentElement).append(script);
     } catch (e) {

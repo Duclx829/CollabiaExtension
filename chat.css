@@ -1287,6 +1287,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     pointer-events: none;
     background: var(--liquid-glass-reflection);
     mix-blend-mode: screen;
+    z-index: 2;
 }
 
 .chat-input-messages .chat-input-wrapper .form-input#dm-input::after {
@@ -1296,7 +1297,9 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     border-radius: inherit;
     pointer-events: none;
     box-shadow: var(--liquid-glass-inner-glow);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     mix-blend-mode: overlay;
+    z-index: 3;
 }
 
 /*.chat-input-messages .chat-input-wrapper {*/
