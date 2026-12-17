@@ -1007,7 +1007,65 @@
                 for (const [key, value] of Object.entries(attributes))
                     element.setAttribute(key, value);
             }
+            function showDisplacementChannels(texture) {
+                const img = new Image();
 
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0);
+
+                    const original = ctx.getImageData(
+                        0, 0, canvas.width, canvas.height
+                    );
+
+                    const createChannel = (channel) => {
+                        const output = ctx.createImageData(
+                            canvas.width,
+                            canvas.height
+                        );
+
+                        for (let i = 0; i < original.data.length; i += 4) {
+                            const value = original.data[i + channel];
+
+                            output.data[i] = value;
+                            output.data[i + 1] = value;
+                            output.data[i + 2] = value;
+                            output.data[i + 3] = 255;
+                        }
+
+                        return output;
+                    };
+
+                    [0, 1].forEach((channel, index) => {
+                        const preview = document.createElement("canvas");
+                        preview.width = canvas.width;
+                        preview.height = canvas.height;
+
+                        preview.getContext("2d").putImageData(
+                            createChannel(channel), 0, 0
+                        );
+
+                        preview.style.cssText = `
+                position: fixed;
+                top: ${20 + index * 180}px;
+                left: 20px;
+                width: 500px;
+                height: auto;
+                z-index: 999999;
+                border: 2px solid ${index ? "green" : "red"};
+                background: white;
+            `;
+
+                        document.body.appendChild(preview);
+                    });
+                };
+
+                img.src = texture;
+            }
             function createDisplacementMap(width, height, padding, radius, band, strength) {
                 const canvas = document.createElement("canvas");
                 canvas.width = Math.ceil(width + padding * 2);
@@ -1108,31 +1166,8 @@
                     CONFIG.refractionBand,
                     CONFIG.refractionStrength
                 );
-                const preview = new Image();
+                showDisplacementChannels(texture);
 
-                preview.onload = () => {
-                    const canvas = document.createElement("canvas");
-                    canvas.width = preview.width;
-                    canvas.height = preview.height;
-
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(preview, 0, 0);
-
-                    canvas.style.cssText = `
-        position: fixed;
-        top: 20px;
-        left: 20px;
-        width: 500px;
-        height: auto;
-        z-index: 999999;
-        border: 1px solid red;
-        background: white;
-    `;
-
-                    document.body.appendChild(canvas);
-                };
-
-                preview.src = texture;
                 // Filter region
                 setAttributes(filter, {
                     x: -padding,
