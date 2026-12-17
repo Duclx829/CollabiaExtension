@@ -972,10 +972,20 @@
             //     refractionStrength: 0.35,
             // };
             const CONFIG = {
+                // blur: 2,
+                // displacement: 45,
+                // displacementBlur: 40,
+                // // displacementBlur: 10,
+                // finalBlur: 0.15,
+                // filterPadding: 3,
+                // textureScale: 2,
+                // displacementScale: 65,
+                //
+                // refractionBand: 35,
+                // refractionStrength: 0.35,
                 blur: 2,
                 displacement: 45,
-                displacementBlur: 40,
-                // displacementBlur: 10,
+                displacementBlur: 1, // Was 40
                 finalBlur: 0.15,
                 filterPadding: 3,
                 textureScale: 2,
@@ -1052,8 +1062,19 @@
                         const index = (py * canvas.width + px) * 4;
                         // 128 = neutral displacement
                         data[index] = Math.round(128 + displacementX * 255);
-                        data[index + 1] = Math.round(128 + displacementY * 255);
-                        data[index + 2] = 128;
+                        // data[index + 1] = Math.round(128 + displacementY * 255);
+                        // data[index + 2] = 128;
+                        data[index] = clamp(
+                            Math.round(128 + displacementX * 255),
+                            0,
+                            255
+                        );
+
+                        data[index + 1] = clamp(
+                            Math.round(128 + displacementY * 255),
+                            0,
+                            255
+                        );
                         data[index + 3] = 255;
                     }
                 }
