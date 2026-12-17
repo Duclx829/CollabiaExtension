@@ -797,13 +797,13 @@
             xChannelSelector: "R",
             yChannelSelector: "G",
         });
-        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "5" });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "1" });
 
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
         filter.appendChild(transfer);
         filter.appendChild(displacementMap);
-        // filter.appendChild(blur);
+        filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
         document.body.append(liquidGlassFilterElement);
     }
