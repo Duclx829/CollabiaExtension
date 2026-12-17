@@ -780,23 +780,31 @@
             stdDeviation: "20",
             result: "blurred-map",
         });
-        const transfer = createSvgElement("feComponentTransfer", {
-            in: "blurred-map",
-            result: "dispMap",
-        });
-        const alpha = createSvgElement("feFuncA", {
-            type: "discrete",
-            tableValues: "0 1 1 1 1 1 1 1 1",
-        });
-        transfer.appendChild(alpha);
+        // const transfer = createSvgElement("feComponentTransfer", {
+        //     in: "blurred-map",
+        //     result: "dispMap",
+        // });
+        // const alpha = createSvgElement("feFuncA", {
+        //     type: "discrete",
+        //     tableValues: "0 1 1 1 1 1 1 1 1",
+        // });
         const displacementMap = createSvgElement("feDisplacementMap", {
             id: "displacement-map",
             in: "SourceGraphic",
-            in2: "dispMap",
+            in2: "blurred-map",
             scale: "40",
             xChannelSelector: "R",
             yChannelSelector: "G",
         });
+        // transfer.appendChild(alpha);
+        // const displacementMap = createSvgElement("feDisplacementMap", {
+        //     id: "displacement-map",
+        //     in: "SourceGraphic",
+        //     in2: "dispMap",
+        //     scale: "40",
+        //     xChannelSelector: "R",
+        //     yChannelSelector: "G",
+        // });
         const blur = createSvgElement("feGaussianBlur", { stdDeviation: "0.5" });
 
         filter.appendChild(border);
@@ -931,11 +939,15 @@
             const CONFIG = {
                 blur: 24,
                 displacement: 28,
-                displacementBlur: 35,
+                // displacementBlur: 35,
+                displacementBlur: 6,
                 finalBlur: 0.3,
                 filterPadding: 3,
                 textureScale: 2,
                 displacementScale: 40,
+
+                refractionBand: 35,
+                refractionStrength: 0.35,
             };
 
             let previousWidth = 0;
@@ -951,6 +963,70 @@
                     element.setAttribute(key, value);
             }
 
+            function createDisplacementMap(width, height, padding, radius, band, strength) {
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.ceil(width + padding * 2);
+                canvas.height = Math.ceil(height + padding * 2);
+                const ctx = canvas.getContext("2d");
+                const imageData = ctx.createImageData(canvas.width, canvas.height);
+                const data = imageData.data;
+                const cx = width / 2;
+                const cy = height / 2;
+                const halfWidth = width / 2;
+                const halfHeight = height / 2;
+
+                const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+                const smoothstep = (value) => {
+                    const t = clamp(value, 0, 1);
+                    return t * t * (3 - 2 * t);
+                };
+
+                for (let py = 0; py < canvas.height; py++) {
+                    for (let px = 0; px < canvas.width; px++) {
+                        const x = px - padding;
+                        const y = py - padding;
+                        const qx = Math.abs(x - cx) - (halfWidth - radius);
+                        const qy = Math.abs(y - cy) - (halfHeight - radius);
+                        // Rounded rectangle signed distance
+                        const outsideX = Math.max(qx, 0);
+                        const outsideY = Math.max(qy, 0);
+                        const distance =
+                            Math.hypot(outsideX, outsideY) +
+                            Math.min(Math.max(qx, qy), 0) -
+                            radius;
+                        let nx = 0;
+                        let ny = 0;
+
+                        // Calculate outward normal
+                        if (qx > 0 && qy > 0) {
+                            const length = Math.hypot(qx, qy) || 1;
+                            nx = Math.sign(x - cx) * qx / length;
+                            ny = Math.sign(y - cy) * qy / length;
+                        } else if (qx > qy) {
+                            nx = Math.sign(x - cx);
+                        } else {
+                            ny = Math.sign(y - cy);
+                        }
+
+                        // Refraction fades from the edge toward the center
+                        const insideDistance = Math.max(0, -distance);
+                        const intensity = distance <= 0 ? 1 - smoothstep(insideDistance / band) : 0;
+                        const displacementX = nx * intensity * strength;
+                        const displacementY = ny * intensity * strength;
+                        const index = (py * canvas.width + px) * 4;
+                        // 128 = neutral displacement
+                        data[index] = Math.round(128 + displacementX * 255);
+                        data[index + 1] = Math.round(128 + displacementY * 255);
+                        data[index + 2] = 128;
+                        data[index + 3] = 255;
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+                return canvas.toDataURL("image/png");
+            }
+
             function updateFilter(width, height) {
                 if (!width || !height) return;
 
@@ -963,7 +1039,19 @@
                 previousHeight = height;
                 const { blur, displacement, displacementBlur: dBlur, displacementScale, finalBlur } = CONFIG;
                 const padding = Math.ceil(blur * CONFIG.filterPadding + displacement + finalBlur * 3);
-
+                const radius = Math.min(
+                    parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
+                    width / 2,
+                    height / 2
+                );
+                const texture = createDisplacementMap(
+                    width,
+                    height,
+                    padding,
+                    radius,
+                    CONFIG.refractionBand,
+                    CONFIG.refractionStrength
+                );
                 // Filter region
                 setAttributes(filter, {
                     x: -padding,
@@ -979,20 +1067,28 @@
                 displacementMap.setAttribute("scale", displacementScale);
 
                 // Generate texture only when dimensions change.
-                const texture = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"> 
-                    <rect width="50%" height="50%" fill="black"/>
-                    <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/> 
-                    <rect y="50%" width="50%" height="50%" fill="green"/> 
-                    <rect x="50%" width="50%" height="50%" fill="red"/> 
-                </svg>`;
+                // const texture = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+                //     <rect width="50%" height="50%" fill="black"/>
+                //     <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/>
+                //     <rect y="50%" width="50%" height="50%" fill="green"/>
+                //     <rect x="50%" width="50%" height="50%" fill="red"/>
+                // </svg>`;
 
-                const scale = CONFIG.textureScale;
+                // const scale = CONFIG.textureScale;
+                // setAttributes(borderImage, {
+                //     href: createSVGData(texture),
+                //     x: -width * (scale - 1) / 2,
+                //     y: -height * (scale - 1) / 2,
+                //     width: width * scale,
+                //     height: height * scale,
+                //     preserveAspectRatio: "none"
+                // });
                 setAttributes(borderImage, {
-                    href: createSVGData(texture),
-                    x: -width * (scale - 1) / 2,
-                    y: -height * (scale - 1) / 2,
-                    width: width * scale,
-                    height: height * scale,
+                    href: texture,
+                    x: -padding,
+                    y: -padding,
+                    width: width + padding * 2,
+                    height: height + padding * 2,
                     preserveAspectRatio: "none"
                 });
             }
