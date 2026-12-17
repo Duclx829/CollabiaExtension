@@ -771,8 +771,7 @@
                 <feDisplacementMap id="displacement-map" in="SourceGraphic" in2="dispMap" scale="28" xChannelSelector="R" yChannelSelector="G"/>
                 <feGaussianBlur stdDeviation="1.2"/>
             </filter>
-        </defs> 
-        `;
+        </defs>`;
         document.body.append(liquidGlassFilterElement);
     }
 

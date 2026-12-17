@@ -1268,6 +1268,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 }
 
 .chat-input-messages .chat-input-wrapper .form-input#dm-input {
+    position: relative;
     background: var(--liquid-glass-bg);
     border: 1px solid var(--liquid-glass-border);
     box-shadow: var( --liquid-glass-shadow) !important;
