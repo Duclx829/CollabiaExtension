@@ -974,7 +974,7 @@
             const CONFIG = {
                 blur: 2,
                 displacement: 45,
-                displacementBlur: 18,
+                displacementBlur: 40,
                 // displacementBlur: 10,
                 finalBlur: 0.15,
                 filterPadding: 3,
