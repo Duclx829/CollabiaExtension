@@ -820,7 +820,7 @@
         const backdropBlur = createSvgElement("feGaussianBlur", {
             id: "backdrop-blur",
             in: "SourceGraphic",
-            stdDeviation: "4",
+            stdDeviation: "2",
             result: "backdrop-blurred"
         });
         filter.appendChild(backdropBlur);
@@ -972,14 +972,14 @@
             //     refractionStrength: 0.35,
             // };
             const CONFIG = {
-                blur: 1.2,
-                displacement: 28,
-                displacementBlur: 35,
+                blur: 2,
+                displacement: 45,
+                displacementBlur: 18,
                 // displacementBlur: 10,
                 finalBlur: 0.15,
                 filterPadding: 3,
                 textureScale: 2,
-                displacementScale: 40,
+                displacementScale: 65,
 
                 refractionBand: 35,
                 refractionStrength: 0.35,
