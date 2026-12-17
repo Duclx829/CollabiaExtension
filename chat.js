@@ -750,7 +750,6 @@
         if (liquidGlassFilterElement) return;
 
         liquidGlassFilterElement = document.createElement("svg");
-        liquidGlassFilterElement.id = "liquid-glass-filter";
         liquidGlassFilterElement.setAttribute("xmlns", "http://www.w3.org/2000/svg");
         Object.assign(
             liquidGlassFilterElement.style,
@@ -762,14 +761,14 @@
             }
         );
         liquidGlassFilterElement.innerHTML = `<defs> 
-            <filter id="liquid-glass" x="-10%" y="-10%" width="120%" height="120%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <filter id="liquid-glass" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse">
                 <feImage id="glass-border" result="border-tex"/>
-                <feGaussianBlur id="displacement-blur" in="border-tex" stdDeviation="14" result="blurred-map"/>
+                <feGaussianBlur id="displacement-blur" in="border-tex" stdDeviation="24" result="blurred-map"/>
                 <feComponentTransfer in="blurred-map" result="dispMap">
                     <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/>
                 </feComponentTransfer>
                 <feDisplacementMap id="displacement-map" in="SourceGraphic" in2="dispMap" scale="28" xChannelSelector="R" yChannelSelector="G"/>
-                <feGaussianBlur stdDeviation="1.2"/>
+                <feGaussianBlur stdDeviation="2" />
             </filter>
         </defs>`;
         document.body.append(liquidGlassFilterElement);
@@ -896,10 +895,11 @@
             }
 
             const CONFIG = {
-                blur: 14,
+                blur: 24,
                 displacement: 28,
-                finalBlur: 1.2,
-                filterPadding: 12
+                finalBlur: 2,
+                filterPadding: 3,
+                textureScale: 2
             };
 
             let previousWidth = 0;
@@ -910,66 +910,79 @@
                 return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
             }
 
+            function setAttributes(element, attributes) {
+                for (const [key, value] of Object.entries(attributes))
+                    element.setAttribute(key, value);
+            }
+
             function updateFilter(width, height) {
                 if (!width || !height) return;
 
                 if (
-                    Math.abs(width - previousWidth) < 0.5 &&
-                    Math.abs(height - previousHeight) < 0.5
+                    width === previousWidth &&
+                    height === previousHeight
                 ) return;
 
                 previousWidth = width;
                 previousHeight = height;
-                const { blur, displacement, filterPadding } = CONFIG;
-                const padding = Math.ceil(blur * 2 + displacement + filterPadding);
+                const { blur, displacement, finalBlur } = CONFIG;
+                const padding = Math.ceil(blur * CONFIG.filterPadding + displacement + finalBlur * 3);
 
-                // Update filter region.
-                const filterAttributes = {
+                // Filter region
+                setAttributes(filter, {
                     x: -padding,
                     y: -padding,
                     width: width + padding * 2,
-                    height: height + padding * 2
-                };
+                    height: height + padding * 2,
+                    filterUnits: "userSpaceOnUse",
+                    primitiveUnits: "userSpaceOnUse"
+                });
 
-                for (const [key, value] of Object.entries(filterAttributes))
-                    filter.setAttribute(key, value);
-
-                // Update displacement parameters.
+                // Update blur and displacement
                 displacementBlur.setAttribute("stdDeviation", blur);
                 displacementMap.setAttribute("scale", displacement);
 
-                // Generate texture only on dimension changes.
-                const texture = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-                  <rect width="50%" height="50%" fill="black"/>
-                  <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/> 
-                  <rect y="50%" width="50%" height="50%" fill="green"/> 
-                  <rect x="50%" width="50%" height="50%" fill="red"/> 
+                // Generate texture only when dimensions change.
+                const texture = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"> 
+                    <rect width="50%" height="50%" fill="black"/>
+                    <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/> 
+                    <rect y="50%" width="50%" height="50%" fill="green"/> 
+                    <rect x="50%" width="50%" height="50%" fill="red"/> 
                 </svg>`;
 
-                borderImage.setAttribute("href", createSVGData(texture));
-                borderImage.setAttribute("x", -width / 2);
-                borderImage.setAttribute("y", -height / 2);
-                borderImage.setAttribute("width", width * 2);
-                borderImage.setAttribute("height", height * 2);
+                const scale = CONFIG.textureScale;
+                setAttributes(borderImage, {
+                    href: createSVGData(texture),
+                    x: -width * (scale - 1) / 2,
+                    y: -height * (scale - 1) / 2,
+                    width: width * scale,
+                    height: height * scale,
+                    preserveAspectRatio: "none"
+                });
             }
 
-            const observer = new ResizeObserver(entries => {
+            const resizeObserver = new ResizeObserver(entries => {
                 const entry = entries[0];
+
                 if (!entry) return;
 
                 cancelAnimationFrame(resizeFrame);
+
                 resizeFrame = requestAnimationFrame(() => {
-                    const rect = entry.contentRect;
-                    updateFilter(rect.width, rect.height);
+                    const rect = glass.getBoundingClientRect();
+
+                    updateFilter(
+                        rect.width,
+                        rect.height
+                    );
                 });
             });
+            resizeObserver.observe(glass);
 
-            observer.observe(glass);
             const rect = glass.getBoundingClientRect();
             updateFilter(rect.width, rect.height);
             window.addEventListener("pagehide", () => {
-                observer.disconnect();
+                resizeObserver.disconnect();
                 cancelAnimationFrame(resizeFrame);
             }, { once: true });
         }
