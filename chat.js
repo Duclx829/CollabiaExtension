@@ -965,11 +965,11 @@
             //     refractionStrength: 0.35,
             // };
             const CONFIG = {
-                blur: 4,
+                blur: 3,
                 displacement: 28,
-                // displacementBlur: 35,
-                displacementBlur: 10,
-                finalBlur: 0.3,
+                displacementBlur: 35,
+                // displacementBlur: 10,
+                finalBlur: 0.2,
                 filterPadding: 3,
                 textureScale: 2,
                 displacementScale: 40,
