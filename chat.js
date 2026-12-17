@@ -890,6 +890,7 @@
                                     !displacementMap ? "#displacementMap" :
                                         ""
                 );
+                if (messageInput) messageInput.classList.add('frosted');
                 return;
             }
 

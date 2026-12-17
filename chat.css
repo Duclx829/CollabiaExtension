@@ -1249,7 +1249,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 
 .chat-input-messages > .d-flex.w-100 > div:first-child,
 .chat-input-messages #chat-toolbar-section,
-/*.chat-input-messages .chat-input-wrapper .form-input,*/
+.chat-input-messages .chat-input-wrapper .form-input.frosted,
 .chat-input-messages > .d-flex.w-100 > .btn {
     background: color-mix(in srgb, var(--c-glass-dm-input) 12%, transparent);
     backdrop-filter: blur(8px) saturate(var(--saturation));
