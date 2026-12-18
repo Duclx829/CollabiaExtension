@@ -1162,7 +1162,8 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     z-index: 110;
     background: transparent !important;
     border: none !important;
-    padding-right: 4.1rem !important;
+    padding-right: calc(4.1rem - 6px) !important;
+    width: calc(100% - 6px);
 
     --glass-reflex-dark: 1;
     --saturation: 150%;
@@ -1402,7 +1403,7 @@ body > .popover[role="tooltip"] .dialog-hover-group-container {
 .chat-input-messages > .d-flex.w-100 > .btn {
     position: absolute;
     bottom: .5rem;
-    right: 1rem;
+    right: calc(1rem - 6px);
     border-radius: 50%;
     aspect-ratio: 1 / 1;
     display: flex;
