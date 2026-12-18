@@ -1270,7 +1270,6 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 .chat-input-messages .chat-input-wrapper .form-input#dm-input {
     position: relative;
     background: transparent !important;
-    /*border: 1px solid var(--liquid-glass-border);*/
     box-shadow: var( --liquid-glass-shadow) !important;
     backdrop-filter: url(#liquid-glass);
     -webkit-backdrop-filter: url(#liquid-glass);
@@ -1282,24 +1281,27 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 .chat-input-messages .chat-input-wrapper .form-input#dm-input::before {
     content: "";
     position: absolute;
+    z-index: 2;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: var(--liquid-glass-reflection);
+    background: var(--liquid-glass-blur);
+    box-shadow: 0 0 7px -3px var(--liquid-glass-highlight);
     mix-blend-mode: screen;
-    z-index: 2;
+    filter: blur(var(--liquid-glass-blur-level));
+    backdrop-filter: blur(var(--liquid-glass-blur-level));
 }
 
 .chat-input-messages .chat-input-wrapper .form-input#dm-input::after {
     content: "";
     position: absolute;
+    z-index: 3;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
     box-shadow: var(--liquid-glass-inner-glow);
     border: 1px solid rgba(255, 255, 255, 0.05);
     mix-blend-mode: overlay;
-    z-index: 3;
 }
 
 /*.chat-input-messages .chat-input-wrapper {*/
