@@ -99,7 +99,8 @@
     --liquid-glass-highlight: rgba(255, 255, 255, 0.8);
     /*--liquid-glass-shadow: 0 8px 32px rgba(50, 60, 80, 0.12), 0 2px 8px rgba(50, 60, 80, 0.06), inset 0 1px 1px var(--liquid-glass-highlight), inset 0 -1px 1px rgba(255, 255, 255, 0.25);*/
     /*--liquid-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.4);*/
-    --liquid-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+    /*--liquid-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.12);*/
+    --liquid-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(218, 217, 217, 0.4);
     /*--liquid-glass-reflection: linear-gradient(135deg, rgb(119 119 119 / 10%) 0%, rgb(0 0 0 / 10%) 20%, transparent 45%, transparent 75%, rgba(255, 255, 255, 0.15) 100%);*/
     /*--liquid-glass-reflection: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 35%, transparent 65%, rgba(255, 255, 255, 0.15));*/
     --liquid-glass-reflection: linear-gradient(
@@ -117,5 +118,6 @@
     );
     /*--liquid-glass-inner-glow: inset 0 0 12px rgba(255, 255, 255, 0.1);*/
     /*--liquid-glass-inner-glow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.15);*/
-    --liquid-glass-inner-glow: inset 0 0 12px rgba(255, 255, 255, 0.08);
+    /*--liquid-glass-inner-glow: inset 0 0 12px rgba(255, 255, 255, 0.08);*/
+    --liquid-glass-inner-glow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.08);
 }

@@ -784,31 +784,31 @@
         const displacementBlur = createSvgElement("feGaussianBlur", {
             id: "displacement-blur",
             in: "border-tex",
-            stdDeviation: "70",
+            stdDeviation: "1.5",
             result: "blurred-map",
         });
-        const transfer = createSvgElement("feComponentTransfer", {
-            in: "blurred-map",
-            result: "dispMap",
-        });
-        const alpha = createSvgElement("feFuncA", {
-            type: "discrete",
-            tableValues: "0 1 1 1 1 1 1 1 1",
-        });
-        transfer.appendChild(alpha);
+        // const transfer = createSvgElement("feComponentTransfer", {
+        //     in: "blurred-map",
+        //     result: "dispMap",
+        // });
+        // const alpha = createSvgElement("feFuncA", {
+        //     type: "discrete",
+        //     tableValues: "0 1 1 1 1 1 1 1 1",
+        // });
+        // transfer.appendChild(alpha);
         const displacementMap = createSvgElement("feDisplacementMap", {
             id: "displacement-map",
             in: "SourceGraphic",
             in2: "dispMap",
-            scale: "25",
+            scale: "30",
             xChannelSelector: "R",
             yChannelSelector: "G",
         });
-        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "1.5" });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "0.15" });
 
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
-        filter.appendChild(transfer);
+        // filter.appendChild(transfer);
         filter.appendChild(displacementMap);
         filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
@@ -938,46 +938,146 @@
             }
 
             const CONFIG = {
-                // minBlur: 25,
-                // maxBlur: 80,
-                //
-                // minDisplacement: 20,
-                // maxDisplacement: 40,
-                //
-                // finalBlur: 5,
-                // filterPadding: 0.35,
-                //
-                // textureScale: 2
-                minBlur: 25,
-                maxBlur: 60,
+                displacementBlur: 1.5,
                 minDisplacement: 20,
-                maxDisplacement: 45,
-                finalBlur: 1,
-                filterPadding: 0.35,
-                textureScale: 2
+                maxDisplacement: 40,
+                refractionBand: 30,
+                refractionStrength: 0.82,
+                finalBlur: 0.15
             };
 
             let resizeFrame = null;
             let previousWidth = 0;
             let previousHeight = 0;
 
+            // ----------------------------------------
+            // Utilities
+            // ----------------------------------------
+
+            function createDisplacementMap(
+                width,
+                height,
+                padding,
+                radius,
+                band,
+                strength
+            ) {
+                const canvas = document.createElement("canvas");
+
+                canvas.width = Math.ceil(width + padding * 2);
+                canvas.height = Math.ceil(height + padding * 2);
+
+                const ctx = canvas.getContext("2d");
+                const imageData = ctx.createImageData(
+                    canvas.width,
+                    canvas.height
+                );
+
+                const data = imageData.data;
+
+                const cx = width / 2;
+                const cy = height / 2;
+
+                const halfWidth = width / 2;
+                const halfHeight = height / 2;
+
+                const clamp = (value, min, max) =>
+                    Math.max(min, Math.min(max, value));
+
+                const smoothstep = value => {
+                    const t = clamp(value, 0, 1);
+                    return t * t * (3 - 2 * t);
+                };
+
+                for (let py = 0; py < canvas.height; py++) {
+                    for (let px = 0; px < canvas.width; px++) {
+
+                        const x = px - padding;
+                        const y = py - padding;
+
+                        const qx = Math.abs(x - cx) - (halfWidth - radius);
+                        const qy = Math.abs(y - cy) - (halfHeight - radius);
+
+                        const outsideX = Math.max(qx, 0);
+                        const outsideY = Math.max(qy, 0);
+
+                        const distance =
+                            Math.hypot(outsideX, outsideY) +
+                            Math.min(Math.max(qx, qy), 0) -
+                            radius;
+
+                        let nx = 0;
+                        let ny = 0;
+
+                        // Outward normal
+                        if (qx > 0 && qy > 0) {
+                            const length = Math.hypot(qx, qy) || 1;
+
+                            nx = Math.sign(x - cx) * qx / length;
+                            ny = Math.sign(y - cy) * qy / length;
+
+                        } else if (qx > qy) {
+                            nx = Math.sign(x - cx);
+
+                        } else {
+                            ny = Math.sign(y - cy);
+                        }
+
+                        // Only refract inside the glass.
+                        // The effect fades toward the center.
+                        const insideDistance = Math.max(0, -distance);
+
+                        const intensity = distance <= 0
+                            ? 1 - smoothstep(insideDistance / band)
+                            : 0;
+
+                        const displacementX = nx * intensity * strength;
+                        const displacementY = ny * intensity * strength;
+
+                        const index = (py * canvas.width + px) * 4;
+
+                        // 128 = neutral displacement
+                        data[index] = clamp(
+                            Math.round(128 + displacementX * 255),
+                            0, 255
+                        );
+
+                        data[index + 1] = clamp(
+                            Math.round(128 + displacementY * 255),
+                            0, 255
+                        );
+
+                        data[index + 2] = 128;
+                        data[index + 3] = 255;
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+
+                return canvas.toDataURL("image/png");
+            }
+
             function createSVGData(svg) {
                 return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
             }
 
             function setAttributes(element, attributes) {
-                for (const [key, value] of Object.entries(attributes))
+                Object.entries(attributes).forEach(([key, value]) => {
                     element.setAttribute(key, value);
+                });
             }
 
+            // ----------------------------------------
+            // Update SVG filter
+            // ----------------------------------------
             function updateFilter() {
                 const rect = glass.getBoundingClientRect();
+
                 const width = rect.width;
                 const height = rect.height;
 
                 if (!width || !height) return;
 
-                // Skip unchanged dimensions
                 if (
                     width === previousWidth &&
                     height === previousHeight
@@ -985,27 +1085,40 @@
 
                 previousWidth = width;
                 previousHeight = height;
+
                 const minDimension = Math.min(width, height);
 
-                // Adaptive blur
-                const blur = Math.max(
-                    CONFIG.minBlur,
-                    Math.min(CONFIG.maxBlur, minDimension * 0.16)
-                );
-
-                // Adaptive displacement
                 const scale = Math.max(
                     CONFIG.minDisplacement,
-                    Math.min(CONFIG.maxDisplacement, minDimension * 0.12)
+                    Math.min(
+                        CONFIG.maxDisplacement,
+                        minDimension * 0.12
+                    )
                 );
 
-                // Expanded filter region
+                const blur = CONFIG.displacementBlur;
+
                 const padding = Math.ceil(
-                    Math.max(width, height) * CONFIG.filterPadding +
-                    blur * 3 +
-                    CONFIG.finalBlur * 3
+                    scale + blur * 3 + CONFIG.finalBlur * 3 + 8
                 );
 
+                const radius = Math.min(
+                    parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
+                    width / 2,
+                    height / 2
+                );
+
+                // Generate edge-only displacement texture
+                const texture = createDisplacementMap(
+                    width,
+                    height,
+                    padding,
+                    radius,
+                    CONFIG.refractionBand,
+                    CONFIG.refractionStrength
+                );
+
+                // Filter region
                 setAttributes(filter, {
                     x: -padding,
                     y: -padding,
@@ -1015,24 +1128,18 @@
                     primitiveUnits: "userSpaceOnUse"
                 });
 
-                // Update displacement parameters
+                // Displacement settings
                 displacementBlur.setAttribute("stdDeviation", blur);
+                console.log(scale)
                 displacementMap.setAttribute("scale", scale);
-                // Generate displacement texture
-                const texture = `
-                    <svg xmlns="http://www.w3.org/2000/svg" width="${width}px" height="${height}px" viewBox="0 0 ${width} ${height}">
-                        <rect width="50%" height="50%" fill="black"/>
-                        <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/>
-                        <rect y="50%" width="50%" height="50%" fill="green"/> 
-                        <rect x="50%" width="50%" height="50%" fill="red"/>
-                    </svg>`;
-                const textureScale = CONFIG.textureScale;
+
+                // Keep the texture aligned with the filter region
                 setAttributes(borderImage, {
-                    href: createSVGData(texture),
-                    x: -width * (textureScale - 1) / 2,
-                    y: -height * (textureScale - 1) / 2,
-                    width: width * textureScale,
-                    height: height * textureScale,
+                    href: texture,
+                    x: -padding,
+                    y: -padding,
+                    width: width + padding * 2,
+                    height: height + padding * 2,
                     preserveAspectRatio: "none"
                 });
             }
