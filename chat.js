@@ -1094,7 +1094,7 @@
         clearTimeout(mouseHoverTimeout);
         clearTimeout(leftMouseHoldTimeout);
         clearTimeout(middleClickLongpressTimeout);
-
+        Object.values(timeout).forEach((timout) => clearTimeout(timout));
         document.body.removeEventListener('click', onClick);
         document.body.removeEventListener('contextmenu', onContextMenu);
         document.body.removeEventListener('mousemove', onMouseMove);
@@ -1127,7 +1127,7 @@
                 if (
                     urlChangeCount === 0 &&
                     dmBody === undefined
-                ) onUrlChanges();
+                ) timeout.invoke_url_change_on_load = setTimeout(() => onUrlChanges(), 100);
 
                 if (sidebarContainer) return;
 
