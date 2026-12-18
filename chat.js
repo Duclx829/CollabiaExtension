@@ -804,7 +804,7 @@
             xChannelSelector: "R",
             yChannelSelector: "G",
         });
-        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "0.15" });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "1.5" });
 
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
