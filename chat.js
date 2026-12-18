@@ -935,20 +935,21 @@
             }
 
             const CONFIG = {
-                blur: 1.2,
-                displacement: 28,
-                displacementBlur: 35,
-                displacementScale: 40,
-                finalBlur: 0.15,
-                filterPadding: 3,
-                textureScale: 2,
-                refractionBand: 35,
-                refractionStrength: 0.35,
+                minBlur: 25,
+                maxBlur: 60,
+
+                minDisplacement: 20,
+                maxDisplacement: 45,
+
+                finalBlur: 5,
+                filterPadding: 0.35,
+
+                textureScale: 2
             };
 
+            let resizeFrame = null;
             let previousWidth = 0;
             let previousHeight = 0;
-            let resizeFrame = null;
 
             function createSVGData(svg) {
                 return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -959,9 +960,14 @@
                     element.setAttribute(key, value);
             }
 
-            function updateFilter(width, height) {
+            function updateFilter() {
+                const rect = glass.getBoundingClientRect();
+                const width = rect.width;
+                const height = rect.height;
+
                 if (!width || !height) return;
 
+                // Skip unchanged dimensions
                 if (
                     width === previousWidth &&
                     height === previousHeight
@@ -969,10 +975,27 @@
 
                 previousWidth = width;
                 previousHeight = height;
-                const { blur, displacement, finalBlur } = CONFIG;
-                const padding = Math.ceil(blur * CONFIG.filterPadding + displacement + finalBlur * 3);
+                const minDimension = Math.min(width, height);
 
-                // Filter region
+                // Adaptive blur
+                const blur = Math.max(
+                    CONFIG.minBlur,
+                    Math.min(CONFIG.maxBlur, minDimension * 0.16)
+                );
+
+                // Adaptive displacement
+                const scale = Math.max(
+                    CONFIG.minDisplacement,
+                    Math.min(CONFIG.maxDisplacement, minDimension * 0.12)
+                );
+
+                // Expanded filter region
+                const padding = Math.ceil(
+                    Math.max(width, height) * CONFIG.filterPadding +
+                    blur * 3 +
+                    CONFIG.finalBlur * 3
+                );
+
                 setAttributes(filter, {
                     x: -padding,
                     y: -padding,
@@ -982,25 +1005,24 @@
                     primitiveUnits: "userSpaceOnUse"
                 });
 
-                // Update blur and displacement
+                // Update displacement parameters
                 displacementBlur.setAttribute("stdDeviation", blur);
-                displacementMap.setAttribute("scale", displacement);
-
-                // Generate texture only when dimensions change.
-                const texture = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"> 
-                    <rect width="50%" height="50%" fill="black"/>
-                    <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/> 
-                    <rect y="50%" width="50%" height="50%" fill="green"/> 
-                    <rect x="50%" width="50%" height="50%" fill="red"/> 
-                </svg>`;
-
-                const scale = CONFIG.textureScale;
+                displacementMap.setAttribute("scale", scale);
+                // Generate displacement texture
+                const texture = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="${width}px" height="${height}px" viewBox="0 0 ${width} ${height}">
+                        <rect width="50%" height="50%" fill="black"/>
+                        <rect x="50%" y="50%" width="50%" height="50%" fill="yellow"/>
+                        <rect y="50%" width="50%" height="50%" fill="green"/> 
+                        <rect x="50%" width="50%" height="50%" fill="red"/>
+                    </svg>`;
+                const textureScale = CONFIG.textureScale;
                 setAttributes(borderImage, {
                     href: createSVGData(texture),
-                    x: -width * (scale - 1) / 2,
-                    y: -height * (scale - 1) / 2,
-                    width: width * scale,
-                    height: height * scale,
+                    x: -width * (textureScale - 1) / 2,
+                    y: -height * (textureScale - 1) / 2,
+                    width: width * textureScale,
+                    height: height * textureScale,
                     preserveAspectRatio: "none"
                 });
             }
@@ -1011,20 +1033,11 @@
                 if (!entry) return;
 
                 cancelAnimationFrame(resizeFrame);
-
-                resizeFrame = requestAnimationFrame(() => {
-                    const rect = glass.getBoundingClientRect();
-
-                    updateFilter(
-                        rect.width,
-                        rect.height
-                    );
-                });
+                console.log('resize');
+                resizeFrame = requestAnimationFrame(updateFilter);
             });
             resizeObserver.observe(glass);
-
-            const rect = glass.getBoundingClientRect();
-            updateFilter(rect.width, rect.height);
+            updateFilter();
             window.addEventListener("pagehide", () => {
                 resizeObserver.disconnect();
                 cancelAnimationFrame(resizeFrame);
