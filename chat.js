@@ -842,8 +842,6 @@
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
 
-        createLQFElement();
-
         const chatFrameBgImgUrl =
             getComputedStyle(document.documentElement)
                 .getPropertyValue('--app-chat-frame-bg-image')
@@ -915,6 +913,7 @@
             if(!messageInput) return;
 
             console.log('enable liquid', document.body.cloneNode(true));
+            createLQFElement();
             if (!liquidGlassFilterElement) return;
 
             document.body.appendChild(liquidGlassFilterElement);
