@@ -935,15 +935,22 @@
             }
 
             const CONFIG = {
+                // minBlur: 25,
+                // maxBlur: 80,
+                //
+                // minDisplacement: 20,
+                // maxDisplacement: 40,
+                //
+                // finalBlur: 5,
+                // filterPadding: 0.35,
+                //
+                // textureScale: 2
                 minBlur: 25,
-                maxBlur: 80,
-
+                maxBlur: 60,
                 minDisplacement: 20,
-                maxDisplacement: 40,
-
-                finalBlur: 5,
+                maxDisplacement: 45,
+                finalBlur: 1,
                 filterPadding: 0.35,
-
                 textureScale: 2
             };
 
