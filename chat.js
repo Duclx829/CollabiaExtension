@@ -812,7 +812,7 @@
         filter.appendChild(displacementMap);
         filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
-        document.body.append(liquidGlassFilterElement);
+        document.body.appendChild(liquidGlassFilterElement);
     }
 
     const cleanup = () => {
