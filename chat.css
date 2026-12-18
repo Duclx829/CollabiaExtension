@@ -1304,6 +1304,10 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     mix-blend-mode: overlay;
 }
 
+.chat-input-messages .chat-input-wrapper .form-input#dm-input > div {
+    position: relative;
+    z-index: 5;
+}
 /*.chat-input-messages .chat-input-wrapper {*/
     /*box-shadow: 7px 8px 7px var(--c-glass);*/
     /*border-radius: 20px;*/
