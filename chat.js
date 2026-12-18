@@ -812,7 +812,6 @@
         filter.appendChild(displacementMap);
         filter.appendChild(blur);
         liquidGlassFilterElement.appendChild(filter);
-        document.body.appendChild(liquidGlassFilterElement);
     }
 
     const cleanup = () => {
@@ -915,6 +914,10 @@
             messageInput = document.querySelector('#container-write-message .form-input');
             if(!messageInput) return;
 
+            console.log('enable liquid', document.body.cloneNode(true));
+            if (!liquidGlassFilterElement) return;
+
+            document.body.appendChild(liquidGlassFilterElement);
             messageInput.id = 'dm-input';
             const glass = messageInput;
             const filter = document.getElementById("liquid-glass");
