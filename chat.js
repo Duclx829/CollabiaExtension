@@ -9,7 +9,6 @@
     let middleClickLongpressTimeout;
     let contextmenuOpenedByHold;
     let isMouseout;
-    let trackRootInterval;
     const timeout = {};
     const modalInfo = {};
     const pointer = {x: 0, y: 0};
@@ -18,6 +17,7 @@
     let liquidGlassFilterElement;
     let messageInput;
     let enableLGFrame;
+    let appBgSrc;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
     if (!longPressDuration) localStorage.setItem('longpress-duration', longPressDuration = 500);
@@ -649,94 +649,6 @@
         smoothScroll(container, container.scrollTop + offset, 200);
     }
 
-    function trackDomChanges() {
-        let root;
-        trackRootInterval = setInterval(() => {
-            root = document.body.querySelector('#root');
-            if (root) {
-                let addedNode, removedNode, className, msgItemId = {}, chatHeader = null;
-                const observer = new MutationObserver((entries) => {
-                    for (let entry of entries)  {
-                        removedNode = entry?.removedNodes.item(0);
-                        addedNode = entry?.addedNodes.item(0);
-                        className = addedNode?.className?.toString() ?? removedNode?.className?.toString();
-
-                        if(
-                            !className?.startsWith('message-item') &&
-                            className !== 'chat-image-resource-cover'
-                        ) continue;
-
-                        if (addedNode?.childNodes.length) {
-                            let id, msgResourceItemEle, dmGridItem;
-                            if (className === 'chat-image-resource-cover') {
-                                if (addedNode.src) {
-                                    msgResourceItemEle =  addedNode.parentNode?.parentNode?.parentNode;
-                                    dmGridItem = addedNode.parentNode?.parentNode;
-                                    id = addedNode.parentNode?.parentNode?.parentNode?.parentNode?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.id;
-                                } else {
-                                    msgResourceItemEle =  addedNode.parentNode?.parentNode?.parentNode;
-                                    dmGridItem = addedNode.parentNode?.parentNode;
-                                    id = addedNode.parentNode?.parentNode?.parentNode?.parentNode?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.parentNode
-                                        ?.id;
-                                }
-                            } else {
-                                id = addedNode.id;
-                                dmGridItem = addedNode?.parentNode;
-                                msgResourceItemEle = addedNode.querySelector('[class^="DMResources_listVideoOrImageMoreThan2Item__"]')
-                                    ?? addedNode.querySelector('[class^="DMResources_listVideoOrImage2Item__"]');
-                            }
-
-                            if (dmGridItem?.id) continue;
-
-                            msgItemId[id] = { totalImages: 0 };
-                            if (msgResourceItemEle) {
-                                for(let item of msgResourceItemEle.childNodes) {
-                                    if (
-                                        item.childNodes.item(0)?.className?.toString().startsWith('chat-image-resource-cover') ||
-                                        item.childNodes.item(0)?.childNodes?.item(0)?.className?.toString().startsWith('chat-image-resource-cover')
-                                    ) {
-                                        msgItemId[id].totalImages += 1;
-                                        if (msgItemId[id].totalImages > 4) {
-                                            item.classList.add('dm-grid-item-image', `dm-grid-item-image-${msgItemId[id].totalImages}`, 'hidden');
-                                            item.id = `${id}__${msgItemId[id].totalImages}`
-                                        } else {
-                                            item.classList.add('dm-grid-item-image', `dm-grid-item-image-${msgItemId[id].totalImages}`);
-                                            item.id = `${id}__${msgItemId[id].totalImages}`
-                                        }
-                                    }
-                                }
-
-                                msgResourceItemEle.setAttribute('data-image-count', msgItemId[id].totalImages);
-                                if (msgItemId[id].totalImages >= 4)
-                                    msgResourceItemEle.classList.add('msg-item-image-stack', `total-${msgItemId[id].totalImages}-images`, 'more-than-4-images');
-                                else if (msgItemId[id].totalImages > 1) msgResourceItemEle.classList.add('msg-item-image-stack', `total-${msgItemId[id].totalImages}-images`);
-                            }
-                        }
-                    }
-                });
-                observer.observe(root, { childList: true, subtree: true });
-                clearInterval(trackRootInterval);
-            }
-        }, 500);
-    }
-
     let messageContainer, showSTOButton = false, urlChangeCount = 0;
     const handleMsgContainerScroll = (e) => {
         // requestAnimationFrame(() => {
@@ -751,6 +663,369 @@
         //         showSTOButton = false;
         //     }
         // })
+    }
+
+
+    const chatPathName = new URL(location.href).pathname;
+    let dmBodySelectorTimeout, dmBody;
+    const onDMBodyMouseLeave = (e) => {
+        clearTimeout(mouseStopTimeout);
+    }
+
+    const removeBodyDMEvent = () => {
+        if (!dmBody) return;
+
+        dmBody.removeEventListener('mouseleave', onDMBodyMouseLeave);
+    }
+
+    const applyDMBodyEvent = () => {
+        clearTimeout(dmBodySelectorTimeout);
+        removeBodyDMEvent();
+        dmBody = null;
+        dmBodySelectorTimeout = setTimeout(() => {
+            dmBody = document.querySelector('#container-write-message .body-drm');
+            if (dmBody)
+                dmBody.addEventListener('mouseleave', onDMBodyMouseLeave);
+        }, 200);
+    }
+
+    const enableLiquidGlass = () => {
+        if (messageInput && messageInput.id === 'dm-input')
+            return;
+
+        messageInput = document.querySelector('#container-write-message .form-input');
+        if(!messageInput) return;
+
+        createLQFElement();
+        if (!liquidGlassFilterElement) return;
+
+        document.body.appendChild(liquidGlassFilterElement);
+        messageInput.id = 'dm-input';
+        const glass = messageInput;
+        const filter = document.getElementById("liquid-glass");
+        const borderImage = document.getElementById("glass-border");
+        const displacementBlur = document.getElementById("displacement-blur");
+        const displacementMap = document.getElementById("displacement-map");
+        if (!glass || !filter || !borderImage || !displacementBlur || !displacementMap) {
+            console.log(
+                "[ERROR]: Liquid Glass: Missing elements.",
+                !glass ? "#glass" :
+                    !filter ? "#filter" :
+                        !borderImage ? "#borderImage" :
+                            !displacementBlur ? "#displacementBlur" :
+                                !displacementMap ? "#displacementMap" :
+                                    ""
+            );
+            return;
+        }
+
+        const CONFIG = {
+            displacementBlur: 1.5,
+            minDisplacement: 20,
+            maxDisplacement: 40,
+            refractionBand: 30,
+            refractionStrength: 0.82,
+            finalBlur: 0.15
+        };
+
+        let resizeFrame = null;
+        let previousWidth = 0;
+        let previousHeight = 0;
+
+        // ----------------------------------------
+        // Utilities
+        // ----------------------------------------
+
+        function createDisplacementMap(
+            width,
+            height,
+            padding,
+            radius,
+            band,
+            strength
+        ) {
+            const canvas = document.createElement("canvas");
+
+            canvas.width = Math.ceil(width + padding * 2);
+            canvas.height = Math.ceil(height + padding * 2);
+
+            const ctx = canvas.getContext("2d");
+            const imageData = ctx.createImageData(
+                canvas.width,
+                canvas.height
+            );
+
+            const data = imageData.data;
+
+            const cx = width / 2;
+            const cy = height / 2;
+
+            const halfWidth = width / 2;
+            const halfHeight = height / 2;
+
+            const clamp = (value, min, max) =>
+                Math.max(min, Math.min(max, value));
+
+            const smoothstep = value => {
+                const t = clamp(value, 0, 1);
+                return t * t * (3 - 2 * t);
+            };
+
+            for (let py = 0; py < canvas.height; py++) {
+                for (let px = 0; px < canvas.width; px++) {
+
+                    const x = px - padding;
+                    const y = py - padding;
+
+                    const qx = Math.abs(x - cx) - (halfWidth - radius);
+                    const qy = Math.abs(y - cy) - (halfHeight - radius);
+
+                    const outsideX = Math.max(qx, 0);
+                    const outsideY = Math.max(qy, 0);
+
+                    const distance =
+                        Math.hypot(outsideX, outsideY) +
+                        Math.min(Math.max(qx, qy), 0) -
+                        radius;
+
+                    let nx = 0;
+                    let ny = 0;
+
+                    // Outward normal
+                    if (qx > 0 && qy > 0) {
+                        const length = Math.hypot(qx, qy) || 1;
+
+                        nx = Math.sign(x - cx) * qx / length;
+                        ny = Math.sign(y - cy) * qy / length;
+
+                    } else if (qx > qy) {
+                        nx = Math.sign(x - cx);
+
+                    } else {
+                        ny = Math.sign(y - cy);
+                    }
+
+                    // Only refract inside the glass.
+                    // The effect fades toward the center.
+                    const insideDistance = Math.max(0, -distance);
+
+                    const intensity = distance <= 0
+                        ? 1 - smoothstep(insideDistance / band)
+                        : 0;
+
+                    const displacementX = nx * intensity * strength;
+                    const displacementY = ny * intensity * strength;
+
+                    const index = (py * canvas.width + px) * 4;
+
+                    // 128 = neutral displacement
+                    data[index] = clamp(
+                        Math.round(128 + displacementX * 255),
+                        0, 255
+                    );
+
+                    data[index + 1] = clamp(
+                        Math.round(128 + displacementY * 255),
+                        0, 255
+                    );
+
+                    data[index + 2] = 128;
+                    data[index + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+
+            return canvas.toDataURL("image/png");
+        }
+
+        function createSVGData(svg) {
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
+        function setAttributes(element, attributes) {
+            Object.entries(attributes).forEach(([key, value]) => {
+                element.setAttribute(key, value);
+            });
+        }
+
+        // ----------------------------------------
+        // Update SVG filter
+        // ----------------------------------------
+        function updateFilter() {
+            const rect = glass.getBoundingClientRect();
+
+            const width = rect.width;
+            const height = rect.height;
+
+            if (!width || !height) return;
+
+            if (
+                width === previousWidth &&
+                height === previousHeight
+            ) return;
+
+            previousWidth = width;
+            previousHeight = height;
+
+            const minDimension = Math.min(width, height);
+
+            const scale = Math.max(
+                CONFIG.minDisplacement,
+                Math.min(
+                    CONFIG.maxDisplacement,
+                    minDimension * 0.12
+                )
+            );
+
+            const blur = CONFIG.displacementBlur;
+
+            const padding = Math.ceil(
+                scale + blur * 3 + CONFIG.finalBlur * 3 + 8
+            );
+
+            const radius = Math.min(
+                parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
+                width / 2,
+                height / 2
+            );
+
+            // Generate edge-only displacement texture
+            const texture = createDisplacementMap(
+                width,
+                height,
+                padding,
+                radius,
+                CONFIG.refractionBand,
+                CONFIG.refractionStrength
+            );
+
+            // Filter region
+            setAttributes(filter, {
+                x: -padding,
+                y: -padding,
+                width: width + padding * 2,
+                height: height + padding * 2,
+                filterUnits: "userSpaceOnUse",
+                primitiveUnits: "userSpaceOnUse"
+            });
+
+            // Displacement settings
+            displacementBlur.setAttribute("stdDeviation", blur);
+            console.log(scale)
+            displacementMap.setAttribute("scale", scale);
+
+            // Keep the texture aligned with the filter region
+            setAttributes(borderImage, {
+                href: texture,
+                x: -padding,
+                y: -padding,
+                width: width + padding * 2,
+                height: height + padding * 2,
+                preserveAspectRatio: "none"
+            });
+        }
+
+        const resizeObserver = new ResizeObserver(entries => {
+            const entry = entries[0];
+
+            if (!entry) return;
+
+            cancelAnimationFrame(resizeFrame);
+            console.log('resize');
+            resizeFrame = requestAnimationFrame(updateFilter);
+        });
+        resizeObserver.observe(glass);
+        updateFilter();
+        window.addEventListener("pagehide", () => {
+            resizeObserver.disconnect();
+            cancelAnimationFrame(resizeFrame);
+        }, { once: true });
+    }
+
+    const onUrlChanges = () => {
+        ++urlChangeCount;
+        const url = new URL(location.href);
+        let timeout, btnToggleChannelInfo;
+        cancelAnimationFrame(enableLGFrame);
+        enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
+        const enableChannelInfoAnimation = () => {
+            const dmContainer = document.querySelector('#content-write-message > .direct-message-main');
+            if (dmContainer) {
+                Object.assign(dmContainer.style, {animation: 'channel-info-close 200ms cubic-bezier(0.4, 0, 1, 1) forwards'});
+                btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
+            }
+        }
+
+        if (url.pathname === chatPathName) {
+            if (
+                url.searchParams.get('channelId') ||
+                url.searchParams.get('userId')
+            ) {
+                clearTimeout(timeout);
+                applyDMBodyEvent();
+                timeout = setTimeout(() => {
+                    btnToggleChannelInfo = document.querySelector('#content-write-message > .direct-message-main .group-button-chat > div:nth-child(2)');
+                    if (btnToggleChannelInfo) btnToggleChannelInfo.addEventListener('click', enableChannelInfoAnimation);
+                }, 500);
+            }
+        } else {
+            cancelAnimationFrame(enableLGFrame);
+            clearTimeout(dmBodySelectorTimeout);
+            clearTimeout(timeout);
+            removeBodyDMEvent();
+            if (btnToggleChannelInfo) btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
+            cleanup();
+        }
+    }
+
+    const isValidMode = (mode) => mode === 'dark' || mode === 'light';
+
+    const setBackground = async (mode = localStorage.getItem('mode')) => {
+        if (appBgSrc) return;
+
+        if (!isValidMode(mode)) return;
+
+        let imgExist;
+        const imgSrc =
+            mode === 'dark' ? `chrome-extension://${getExtRtID()}/image/bg-dark.png`
+                : `chrome-extension://${getExtRtID()}/image/bg-light.png`;
+        try {
+            imgExist = await isImgExist(imgSrc);
+        } catch (e) {
+            imgExist = false;
+        }
+
+        if (imgSrc) appBgSrc = imgSrc;
+
+        if (!imgExist)
+            imgExist =
+                await isImgExist(
+                    getComputedStyle(document.documentElement)
+                        .getPropertyValue('--app-chat-frame-bg-image')
+                        .trim()
+                        .replace(/^url\(["']?|["']?\)$/g, '')
+                );
+
+        console.log('RUN');
+        if (!imgExist) return;
+
+        const wrapper = document.querySelector('body > #root');
+        if (
+            !wrapper ||
+            wrapper.classList.contains('has-bg')
+        ) return;
+
+        wrapper.classList.add('has-bg');
+    }
+
+    const onThemeUpdate = (event) => {
+        const mode = event.detail.value;
+        console.log('mode-update', mode);
+        if (!isValidMode(mode)) return;
+
+        localStorage.setItem('mode', mode);
+        requestAnimationFrame(() => setBackground(mode));
     }
 
     const SVG_NS = "http://www.w3.org/2000/svg";
@@ -819,7 +1094,6 @@
         clearTimeout(mouseHoverTimeout);
         clearTimeout(leftMouseHoldTimeout);
         clearTimeout(middleClickLongpressTimeout);
-        // clearInterval(trackRootInterval);
 
         document.body.removeEventListener('click', onClick);
         document.body.removeEventListener('contextmenu', onContextMenu);
@@ -828,6 +1102,8 @@
         document.body.removeEventListener('mouseup', onMouseUp);
         document.body.removeEventListener('wheel', onScroll);
         document.body.removeEventListener('keydown', onKeydown, true);
+        window.removeEventListener("urlchange", onUrlChanges);
+        window.addEventListener("theme-update", onThemeUpdate);
         if (sidebarContainer) sidebarContainer.removeEventListener('contextmenu', onSidebarContextMenu);
         if (messageContainer) messageContainer.removeEventListener('scroll', handleMsgContainerScroll);
         if (liquidGlassFilterElement) liquidGlassFilterElement.remove();
@@ -841,23 +1117,7 @@
         document.body.addEventListener('mouseup', onMouseUp);
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
-
-        const chatFrameBgImgUrl =
-            getComputedStyle(document.documentElement)
-                .getPropertyValue('--app-chat-frame-bg-image')
-                .trim()
-                .replace(/^url\(["']?|["']?\)$/g, '');
-
-        isImgExist(chatFrameBgImgUrl)
-            .then((exist) => {
-                if (!exist) return;
-
-                const wrapper = document.querySelector('body > #root:not(:has(.has-bg))');
-                if (!wrapper) return;
-
-                wrapper.classList.add('has-bg');
-            })
-            .catch(() => {});
+        requestAnimationFrame(() => setBackground());
 
         window.addEventListener("list_channel_response", () => {
             console.log('list channel response');
@@ -882,327 +1142,13 @@
         messageContainer = document.querySelector('#container-listMessage')
         if (messageContainer) messageContainer.addEventListener('scroll', handleMsgContainerScroll);
 
-        const chatPathName = new URL(location.href).pathname;
-        let dmBodySelectorTimeout, dmBody;
-        const onDMBodyMouseLeave = (e) => {
-            clearTimeout(mouseStopTimeout);
-        }
-
-        const removeBodyDMEvent = () => {
-            if (!dmBody) return;
-
-            dmBody.removeEventListener('mouseleave', onDMBodyMouseLeave);
-        }
-
-        const applyDMBodyEvent = () => {
-            clearTimeout(dmBodySelectorTimeout);
-            removeBodyDMEvent();
-            dmBody = null;
-            dmBodySelectorTimeout = setTimeout(() => {
-                dmBody = document.querySelector('#container-write-message .body-drm');
-                if (dmBody)
-                    dmBody.addEventListener('mouseleave', onDMBodyMouseLeave);
-            }, 200);
-        }
-
-        const enableLiquidGlass = () => {
-            if (messageInput && messageInput.id === 'dm-input')
-                return;
-
-            messageInput = document.querySelector('#container-write-message .form-input');
-            if(!messageInput) return;
-
-            console.log('enable liquid', document.body.cloneNode(true));
-            createLQFElement();
-            if (!liquidGlassFilterElement) return;
-
-            document.body.appendChild(liquidGlassFilterElement);
-            messageInput.id = 'dm-input';
-            const glass = messageInput;
-            const filter = document.getElementById("liquid-glass");
-            const borderImage = document.getElementById("glass-border");
-            const displacementBlur = document.getElementById("displacement-blur");
-            const displacementMap = document.getElementById("displacement-map");
-            if (!glass || !filter || !borderImage || !displacementBlur || !displacementMap) {
-                console.log(
-                    "[ERROR]: Liquid Glass: Missing elements.",
-                    !glass ? "#glass" :
-                        !filter ? "#filter" :
-                            !borderImage ? "#borderImage" :
-                                !displacementBlur ? "#displacementBlur" :
-                                    !displacementMap ? "#displacementMap" :
-                                        ""
-                );
-                return;
-            }
-
-            const CONFIG = {
-                displacementBlur: 1.5,
-                minDisplacement: 20,
-                maxDisplacement: 40,
-                refractionBand: 30,
-                refractionStrength: 0.82,
-                finalBlur: 0.15
-            };
-
-            let resizeFrame = null;
-            let previousWidth = 0;
-            let previousHeight = 0;
-
-            // ----------------------------------------
-            // Utilities
-            // ----------------------------------------
-
-            function createDisplacementMap(
-                width,
-                height,
-                padding,
-                radius,
-                band,
-                strength
-            ) {
-                const canvas = document.createElement("canvas");
-
-                canvas.width = Math.ceil(width + padding * 2);
-                canvas.height = Math.ceil(height + padding * 2);
-
-                const ctx = canvas.getContext("2d");
-                const imageData = ctx.createImageData(
-                    canvas.width,
-                    canvas.height
-                );
-
-                const data = imageData.data;
-
-                const cx = width / 2;
-                const cy = height / 2;
-
-                const halfWidth = width / 2;
-                const halfHeight = height / 2;
-
-                const clamp = (value, min, max) =>
-                    Math.max(min, Math.min(max, value));
-
-                const smoothstep = value => {
-                    const t = clamp(value, 0, 1);
-                    return t * t * (3 - 2 * t);
-                };
-
-                for (let py = 0; py < canvas.height; py++) {
-                    for (let px = 0; px < canvas.width; px++) {
-
-                        const x = px - padding;
-                        const y = py - padding;
-
-                        const qx = Math.abs(x - cx) - (halfWidth - radius);
-                        const qy = Math.abs(y - cy) - (halfHeight - radius);
-
-                        const outsideX = Math.max(qx, 0);
-                        const outsideY = Math.max(qy, 0);
-
-                        const distance =
-                            Math.hypot(outsideX, outsideY) +
-                            Math.min(Math.max(qx, qy), 0) -
-                            radius;
-
-                        let nx = 0;
-                        let ny = 0;
-
-                        // Outward normal
-                        if (qx > 0 && qy > 0) {
-                            const length = Math.hypot(qx, qy) || 1;
-
-                            nx = Math.sign(x - cx) * qx / length;
-                            ny = Math.sign(y - cy) * qy / length;
-
-                        } else if (qx > qy) {
-                            nx = Math.sign(x - cx);
-
-                        } else {
-                            ny = Math.sign(y - cy);
-                        }
-
-                        // Only refract inside the glass.
-                        // The effect fades toward the center.
-                        const insideDistance = Math.max(0, -distance);
-
-                        const intensity = distance <= 0
-                            ? 1 - smoothstep(insideDistance / band)
-                            : 0;
-
-                        const displacementX = nx * intensity * strength;
-                        const displacementY = ny * intensity * strength;
-
-                        const index = (py * canvas.width + px) * 4;
-
-                        // 128 = neutral displacement
-                        data[index] = clamp(
-                            Math.round(128 + displacementX * 255),
-                            0, 255
-                        );
-
-                        data[index + 1] = clamp(
-                            Math.round(128 + displacementY * 255),
-                            0, 255
-                        );
-
-                        data[index + 2] = 128;
-                        data[index + 3] = 255;
-                    }
-                }
-
-                ctx.putImageData(imageData, 0, 0);
-
-                return canvas.toDataURL("image/png");
-            }
-
-            function createSVGData(svg) {
-                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-            }
-
-            function setAttributes(element, attributes) {
-                Object.entries(attributes).forEach(([key, value]) => {
-                    element.setAttribute(key, value);
-                });
-            }
-
-            // ----------------------------------------
-            // Update SVG filter
-            // ----------------------------------------
-            function updateFilter() {
-                const rect = glass.getBoundingClientRect();
-
-                const width = rect.width;
-                const height = rect.height;
-
-                if (!width || !height) return;
-
-                if (
-                    width === previousWidth &&
-                    height === previousHeight
-                ) return;
-
-                previousWidth = width;
-                previousHeight = height;
-
-                const minDimension = Math.min(width, height);
-
-                const scale = Math.max(
-                    CONFIG.minDisplacement,
-                    Math.min(
-                        CONFIG.maxDisplacement,
-                        minDimension * 0.12
-                    )
-                );
-
-                const blur = CONFIG.displacementBlur;
-
-                const padding = Math.ceil(
-                    scale + blur * 3 + CONFIG.finalBlur * 3 + 8
-                );
-
-                const radius = Math.min(
-                    parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
-                    width / 2,
-                    height / 2
-                );
-
-                // Generate edge-only displacement texture
-                const texture = createDisplacementMap(
-                    width,
-                    height,
-                    padding,
-                    radius,
-                    CONFIG.refractionBand,
-                    CONFIG.refractionStrength
-                );
-
-                // Filter region
-                setAttributes(filter, {
-                    x: -padding,
-                    y: -padding,
-                    width: width + padding * 2,
-                    height: height + padding * 2,
-                    filterUnits: "userSpaceOnUse",
-                    primitiveUnits: "userSpaceOnUse"
-                });
-
-                // Displacement settings
-                displacementBlur.setAttribute("stdDeviation", blur);
-                console.log(scale)
-                displacementMap.setAttribute("scale", scale);
-
-                // Keep the texture aligned with the filter region
-                setAttributes(borderImage, {
-                    href: texture,
-                    x: -padding,
-                    y: -padding,
-                    width: width + padding * 2,
-                    height: height + padding * 2,
-                    preserveAspectRatio: "none"
-                });
-            }
-
-            const resizeObserver = new ResizeObserver(entries => {
-                const entry = entries[0];
-
-                if (!entry) return;
-
-                cancelAnimationFrame(resizeFrame);
-                console.log('resize');
-                resizeFrame = requestAnimationFrame(updateFilter);
-            });
-            resizeObserver.observe(glass);
-            updateFilter();
-            window.addEventListener("pagehide", () => {
-                resizeObserver.disconnect();
-                cancelAnimationFrame(resizeFrame);
-            }, { once: true });
-        }
-
-        const onUrlChanges = () => {
-            ++urlChangeCount;
-            const url = new URL(location.href);
-            let timeout, btnToggleChannelInfo;
-            cancelAnimationFrame(enableLGFrame);
-            enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
-            const enableChannelInfoAnimation = () => {
-                const dmContainer = document.querySelector('#content-write-message > .direct-message-main');
-                if (dmContainer) {
-                    Object.assign(dmContainer.style, {animation: 'channel-info-close 200ms cubic-bezier(0.4, 0, 1, 1) forwards'});
-                    btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
-                }
-            }
-
-            if (url.pathname === chatPathName) {
-                if (
-                    url.searchParams.get('channelId') ||
-                    url.searchParams.get('userId')
-                ) {
-                    clearTimeout(timeout);
-                    applyDMBodyEvent();
-                    timeout = setTimeout(() => {
-                        btnToggleChannelInfo = document.querySelector('#content-write-message > .direct-message-main .group-button-chat > div:nth-child(2)');
-                        if (btnToggleChannelInfo) btnToggleChannelInfo.addEventListener('click', enableChannelInfoAnimation);
-                    }, 500);
-                }
-            } else {
-                cancelAnimationFrame(enableLGFrame);
-                clearTimeout(dmBodySelectorTimeout);
-                clearTimeout(timeout);
-                removeBodyDMEvent();
-                if (btnToggleChannelInfo) btnToggleChannelInfo.removeEventListener('click', enableChannelInfoAnimation);
-                cleanup();
-                window.removeEventListener("urlchange", onUrlChanges);
-            }
-        }
-
         const { abort, signal } = new AbortController();
         window.addEventListener("channel_members_loaded", () => {
             onUrlChanges();
             abort();
         }, {signal})
         window.addEventListener("urlchange", onUrlChanges);
+        window.addEventListener("theme-update", onThemeUpdate);
     }
 })();
 
@@ -1227,8 +1173,10 @@
         sessionStorage.setItem('color_scheme', colorScheme);
         sessionStorage.setItem('class_prefix', colorScheme === 'dark' ? 'darkTheme' : 'cqTheme');
 
+
         document.body.setAttribute('data-theme', themeColor);
         if (themeColor === 'cq_theme') {
+            window.dispatchEvent(new CustomEvent("theme-update", { detail: { value: "light" } }));
             const darkThemeStyleSheet = document.querySelector('#dark_theme_variable');
             if (darkThemeStyleSheet)
                 darkThemeStyleSheet.remove();
@@ -1242,6 +1190,7 @@
         }
 
         if (themeColor === 'dark_theme') {
+            window.dispatchEvent(new CustomEvent("theme-update", { detail: { value: "dark" } }));
             const lightThemeStyleSheet = document.querySelector('#light_theme_variable');
             if (lightThemeStyleSheet)
                 lightThemeStyleSheet.remove();
@@ -1257,43 +1206,3 @@
         console.log(e);
     }
 })();
-// const res = {
-//     "translation": "Bạn có thể cung cấp URL cho g không?",
-//     "sentences": [
-//     {
-//         "trans": "Bạn có thể cung cấp URL cho g không?",
-//         "orig": "gのURLを頂けませんでしょう"
-//     }
-// ],
-//     "detectedLanguages": {
-//     "srclangs": [
-//         "ja"
-//     ],
-//         "srclangsConfidences": [
-//         1
-//     ],
-//         "extendedSrclangs": [
-//         "ja"
-//     ]
-// },
-//     "sourceLanguage": "ja",
-//     "sourceTransliteration": "G no URL o itadakemasendeshou",
-//     "modelMetadata": [
-//     {
-//         "backends": [
-//             "NMT",
-//             "NMT"
-//         ],
-//         "modelSpecifications": [
-//             {
-//                 "modelLabel": "ML_PROD",
-//                 "modelNamespace": "MN_LF"
-//             },
-//             {
-//                 "modelLabel": "ML_PROD",
-//                 "modelNamespace": "MN_LF"
-//             }
-//         ]
-//     }
-// ]
-// }
