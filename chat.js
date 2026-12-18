@@ -784,7 +784,7 @@
         const displacementBlur = createSvgElement("feGaussianBlur", {
             id: "displacement-blur",
             in: "border-tex",
-            stdDeviation: "40",
+            stdDeviation: "70",
             result: "blurred-map",
         });
         const transfer = createSvgElement("feComponentTransfer", {
@@ -800,11 +800,11 @@
             id: "displacement-map",
             in: "SourceGraphic",
             in2: "dispMap",
-            scale: "40",
+            scale: "25",
             xChannelSelector: "R",
             yChannelSelector: "G",
         });
-        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "0.5" });
+        const blur = createSvgElement("feGaussianBlur", { stdDeviation: "1.5" });
 
         filter.appendChild(border);
         filter.appendChild(displacementBlur);
@@ -936,10 +936,10 @@
 
             const CONFIG = {
                 minBlur: 25,
-                maxBlur: 60,
+                maxBlur: 80,
 
                 minDisplacement: 20,
-                maxDisplacement: 45,
+                maxDisplacement: 40,
 
                 finalBlur: 5,
                 filterPadding: 0.35,
