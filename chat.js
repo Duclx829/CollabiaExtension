@@ -17,7 +17,6 @@
     let liquidGlassFilterElement;
     let messageInput;
     let enableLGFrame;
-    let appBgSrc;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
     if (!longPressDuration) localStorage.setItem('longpress-duration', longPressDuration = 500);
@@ -982,8 +981,6 @@
     const isValidMode = (mode) => mode === 'dark' || mode === 'light';
 
     const setBackground = async (mode = localStorage.getItem('mode')) => {
-        if (appBgSrc) return;
-
         if (!isValidMode(mode)) return;
 
         let imgExist;
@@ -996,8 +993,6 @@
             imgExist = false;
         }
 
-        if (imgSrc) appBgSrc = imgSrc;
-
         if (!imgExist)
             imgExist =
                 await isImgExist(
@@ -1006,6 +1001,8 @@
                         .trim()
                         .replace(/^url\(["']?|["']?\)$/g, '')
                 );
+        else
+            document.body.style.setProperty('--app-chat-frame-bg-image', `url(${imgSrc})`);
 
         console.log('RUN');
         if (!imgExist) return;
@@ -1022,7 +1019,10 @@
     const onThemeUpdate = (event) => {
         const mode = event.detail.value;
         console.log('mode-update', mode);
-        if (!isValidMode(mode)) return;
+        if (
+            !isValidMode(mode) ||
+            mode === localStorage.getItem('mode')
+        ) return;
 
         localStorage.setItem('mode', mode);
         requestAnimationFrame(() => setBackground(mode));
