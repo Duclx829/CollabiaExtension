@@ -706,12 +706,16 @@
 
     const enableLiquidGlass = async () => {
         let messageInput;
+        console.time('liquid_glass');
         try {
             messageInput = await trackMessageInput();
+            console.log('liquid_glass', messageInput);
         } catch (e) {
+            console.log('liquid_glass', e);
             return;
         }
 
+        console.timeEnd('liquid_glass');
         if (!messageInput || messageInput.id === 'dm-input')
             return;
 
@@ -933,7 +937,6 @@
 
             // Displacement settings
             displacementBlur.setAttribute("stdDeviation", blur);
-            console.log(scale)
             displacementMap.setAttribute("scale", scale);
 
             // Keep the texture aligned with the filter region
