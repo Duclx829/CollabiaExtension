@@ -10,12 +10,13 @@
     let contextmenuOpenedByHold;
     let isMouseout;
     const timeout = {};
+    const interval = {};
     const modalInfo = {};
+    const abortController = new AbortController();
     const pointer = {x: 0, y: 0};
     let contextMenu;
     let lastMiddleClickTime = 0;
     let liquidGlassFilterElement;
-    let messageInput;
     let enableLGFrame;
     if (!mouseStopThrottle) localStorage.setItem('mousestop-throttle', mouseStopThrottle = 500);
     if (!mouseHoverThrottle) localStorage.setItem('mousehover-throttle', mouseHoverThrottle = 100);
@@ -688,18 +689,36 @@
         }, 200);
     }
 
-    const enableLiquidGlass = () => {
-        if (messageInput && messageInput.id === 'dm-input')
-            return;
+    const trackMessageInput = async () => {
+        for (let i = 5; i > 0; i--) {
+            if (abortController.signal.aborted)
+                throw new Error('Cancelled');
 
-        messageInput = document.querySelector('#container-write-message .form-input');
-        if(!messageInput) return;
+            const messageInput = document.querySelector('#container-write-message .form-input');
+            if (messageInput)
+                return messageInput;
+
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        return null;
+    }
+
+    const enableLiquidGlass = async () => {
+        let messageInput;
+        try {
+            messageInput = await trackMessageInput();
+        } catch (e) {
+            return;
+        }
+
+        if (!messageInput || messageInput.id === 'dm-input')
+            return;
 
         createLQFElement();
         if (!liquidGlassFilterElement) return;
 
         document.body.appendChild(liquidGlassFilterElement);
-        messageInput.id = 'dm-input';
         const glass = messageInput;
         const filter = document.getElementById("liquid-glass");
         const borderImage = document.getElementById("glass-border");
@@ -715,9 +734,12 @@
                                 !displacementMap ? "#displacementMap" :
                                     ""
             );
+            liquidGlassFilterElement.remove();
+            liquidGlassFilterElement = null;
             return;
         }
 
+        messageInput.id = 'dm-input';
         const CONFIG = {
             displacementBlur: 1.5,
             minDisplacement: 20,
@@ -927,11 +949,9 @@
 
         const resizeObserver = new ResizeObserver(entries => {
             const entry = entries[0];
-
             if (!entry) return;
 
             cancelAnimationFrame(resizeFrame);
-            console.log('resize');
             resizeFrame = requestAnimationFrame(updateFilter);
         });
         resizeObserver.observe(glass);
@@ -947,7 +967,6 @@
         const url = new URL(location.href);
         let timeout, btnToggleChannelInfo;
         cancelAnimationFrame(enableLGFrame);
-        enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
         const enableChannelInfoAnimation = () => {
             const dmContainer = document.querySelector('#content-write-message > .direct-message-main');
             if (dmContainer) {
@@ -961,6 +980,7 @@
                 url.searchParams.get('channelId') ||
                 url.searchParams.get('userId')
             ) {
+                enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
                 clearTimeout(timeout);
                 applyDMBodyEvent();
                 timeout = setTimeout(() => {
@@ -1095,6 +1115,8 @@
         clearTimeout(leftMouseHoldTimeout);
         clearTimeout(middleClickLongpressTimeout);
         Object.values(timeout).forEach((timout) => clearTimeout(timout));
+        Object.values(interval).forEach((inter) => clearInterval(inter));
+        abortController.abort();
         document.body.removeEventListener('click', onClick);
         document.body.removeEventListener('contextmenu', onContextMenu);
         document.body.removeEventListener('mousemove', onMouseMove);
@@ -1106,7 +1128,10 @@
         window.addEventListener("theme-update", onThemeUpdate);
         if (sidebarContainer) sidebarContainer.removeEventListener('contextmenu', onSidebarContextMenu);
         if (messageContainer) messageContainer.removeEventListener('scroll', handleMsgContainerScroll);
-        if (liquidGlassFilterElement) liquidGlassFilterElement.remove();
+        if (liquidGlassFilterElement) {
+            liquidGlassFilterElement?.remove();
+            liquidGlassFilterElement = null;
+        }
     }
 
     if (document.body) {
@@ -1127,7 +1152,7 @@
                 if (
                     urlChangeCount === 0 &&
                     dmBody === undefined
-                ) timeout.invoke_url_change_on_load = setTimeout(() => onUrlChanges(), 500);
+                ) timeout.invoke_url_change_on_load = setTimeout(() => onUrlChanges(), 200);
 
                 if (sidebarContainer) return;
 
