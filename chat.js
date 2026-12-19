@@ -706,6 +706,7 @@
 
     const enableLiquidGlass = async () => {
         let messageInput;
+        console.log('liquid_glass', 'RUN');
         console.time('liquid_glass');
         try {
             messageInput = await trackMessageInput();
@@ -966,6 +967,7 @@
     }
 
     const onUrlChanges = () => {
+        console.log('url_changes');
         ++urlChangeCount;
         const url = new URL(location.href);
         let timeout, btnToggleChannelInfo;
@@ -983,6 +985,7 @@
                 url.searchParams.get('channelId') ||
                 url.searchParams.get('userId')
             ) {
+                console.log('url_changes', true);
                 enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
                 clearTimeout(timeout);
                 applyDMBodyEvent();
@@ -1027,7 +1030,6 @@
         else
             document.body.style.setProperty('--app-chat-frame-bg-image', `url(${imgSrc})`);
 
-        console.log('RUN');
         if (!imgExist) return;
 
         const wrapper = document.querySelector('body > #root');
