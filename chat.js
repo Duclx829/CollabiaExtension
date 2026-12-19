@@ -1127,7 +1127,7 @@
                 if (
                     urlChangeCount === 0 &&
                     dmBody === undefined
-                ) timeout.invoke_url_change_on_load = setTimeout(() => onUrlChanges(), 100);
+                ) timeout.invoke_url_change_on_load = setTimeout(() => onUrlChanges(), 500);
 
                 if (sidebarContainer) return;
 
