@@ -1282,6 +1282,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     /*backdrop-filter: url(#liquid-glass);*/
     /*-webkit-backdrop-filter: url(#liquid-glass);*/
     overflow: hidden;
+    margin-top: .5rem;
     /*touch-action: pan-y;*/
     /*isolation: isolate;*/
 }
