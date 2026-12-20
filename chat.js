@@ -13,7 +13,7 @@
         //     left: '570px',
         //     zIndex: 100,
         // });
-        // div.innerHTML = `<lg-panel radius="20" refraction="40" bezel="0.5" curvature="4" chroma="0.15" blur="1.5" specular="0.1" tone="dark">
+        // div.innerHTML = `<lg-panel radius="20" refraction="55" bezel="0.5" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1" tone="dark">
         //     <div contenteditable placeholder="Type something" style="width: 1200px; border-radius: 20px; padding: 10px; outline: none; border: none;">
         //         b<br/>
         //         b<br/>
@@ -26,7 +26,7 @@
 })();
 
 (() => {
-
+    let loadedLGComponents = false;
     let extRtID = sessionStorage.getItem('ext_rt_id');
     let mouseStopThrottle = Number(localStorage.getItem('mousestop-throttle'));
     let mouseHoverThrottle = Number(localStorage.getItem('mousehover-throttle'));
@@ -732,6 +732,20 @@
         return null;
     }
 
+    const applyMessageInputLG = () => {
+        if (!loadedLGComponents) return;
+
+        const messageInput = document.querySelector('#container-write-message .form-input');
+        if (!messageInput || messageInput.id === 'dm-input') return;
+
+        messageInput.id === 'dm-input';
+        const lgPanel = `<lg-panel radius="20" refraction="55" bezel="0.5" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1" tone="dark">
+                ${messageInput}
+            </lg-panel>`;
+        // messageInput.parentNode.replaceChild(liquidGlassFilterElement,  messageInput);
+        messageInput.parentNode.innerHTML = lgPanel;
+    }
+
     const enableLiquidGlass = async () => {
         let messageInput;
         console.log('liquid_glass', 'RUN');
@@ -1015,7 +1029,7 @@
                 url.searchParams.get('userId')
             ) {
                 console.log('url_changes', true);
-                enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
+                // enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
                 clearTimeout(timeout);
                 applyDMBodyEvent();
                 timeout = setTimeout(() => {
@@ -1143,6 +1157,11 @@
         liquidGlassFilterElement.appendChild(filter);
     }
 
+    const onLGComponentEvent = () => {
+        loadedLGComponents = true;
+        applyMessageInputLG();
+    }
+
     const cleanup = () => {
         clearTimeout(mouseStopTimeout);
         clearTimeout(mouseHoverTimeout);
@@ -1159,7 +1178,8 @@
         document.body.removeEventListener('wheel', onScroll);
         document.body.removeEventListener('keydown', onKeydown, true);
         window.removeEventListener("urlchange", onUrlChanges);
-        window.addEventListener("theme-update", onThemeUpdate);
+        window.removeEventListener("theme-update", onThemeUpdate);
+        window.removeEventListener("liquid-glass", onLGComponentEvent);
         if (sidebarContainer) sidebarContainer.removeEventListener('contextmenu', onSidebarContextMenu);
         if (messageContainer) messageContainer.removeEventListener('scroll', handleMsgContainerScroll);
         if (liquidGlassFilterElement) {
@@ -1176,9 +1196,7 @@
         document.body.addEventListener('mouseup', onMouseUp);
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
-        window.addEventListener("liquid-glass", () => {
-            console.log(document.querySelector('.form-input'));
-        });
+        window.addEventListener("liquid-glass", onLGComponentEvent);
 
         requestAnimationFrame(() => setBackground());
 
