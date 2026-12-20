@@ -1180,7 +1180,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     padding: .25rem .5rem 1.5rem .5rem;
     position: absolute;
     top: -3.5rem;
-    right: 4.1rem;
+    right: 3.7rem;
     left: 9.5rem;
     bottom: calc(100% - 2rem);
     min-width: fit-content;
