@@ -1223,17 +1223,20 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     stroke: #00000040;
 }
 
-.chat-input-messages #chat-toolbar-section > .d-flex {
+.chat-input-messages #chat-toolbar-section > .d-flex,
+.chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex {
     align-items: center;
 }
 
-.chat-input-messages #chat-toolbar-section > .d-flex *:not(svg) {
+.chat-input-messages #chat-toolbar-section > .d-flex *:not(svg),
+.chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex *:not(svg) {
     padding: 0 !important;
     line-height: 0;
     border-radius: 50%;
 }
 
-.chat-input-messages #chat-toolbar-section > .d-flex :where(.btn, .pointer) {
+.chat-input-messages #chat-toolbar-section > .d-flex :where(.btn, .pointer),
+.chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex :where(.btn, .pointer) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1244,7 +1247,8 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     pointer-events: auto;
 }
 
-.chat-input-messages #chat-toolbar-section > .d-flex > :where(.btn, .pointer):hover {
+.chat-input-messages #chat-toolbar-section > .d-flex > :where(.btn, .pointer):hover,
+.chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex > :where(.btn, .pointer):hover {
     background: var(--color-reaction-icon-bg-hovered) !important;
 }
 
