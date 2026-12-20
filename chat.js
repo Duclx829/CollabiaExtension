@@ -1,3 +1,12 @@
+(async () => {
+    try {
+        const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
+        const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
+        const components = await import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`);
+        console.log(components);
+    } catch (e) {
+    }
+})();
 (() => {
     let extRtID = sessionStorage.getItem('ext_rt_id');
     let mouseStopThrottle = Number(localStorage.getItem('mousestop-throttle'));
@@ -967,6 +976,7 @@
     }
 
     const onUrlChanges = () => {
+        // todo: fix code no run on initial load, animation thrashing
         console.log('url_changes');
         ++urlChangeCount;
         const url = new URL(location.href);
