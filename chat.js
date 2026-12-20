@@ -4,21 +4,23 @@
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
         const components = await import(`${CDN_BASE_URL}@${CDNSHA}/components.js`);
-//         const div = document.createElement('div');
-//         Object.assign(div.style, {
-//             position: 'fixed',
-//             bottom: '8px',
-//             left: '50%',
-//             zIndex: 100,
-//         });
-//         div.innerHTML = `<lg-panel radius="20" refraction="40" bezel="0.5" curvature="4" chroma="0.15" blur="0.5" specular="0.1" tone="dark">b
-//             <div contenteditable placeholder="Type something" style="width: 1200px; border-radius: 20px; padding: 10px; outline: none; border: none;">
-//                 b<br/>
-//                 b<br/>
-//                 b<br/>
-//             </div>
-//         </lg-panel>`
-//         document.body.appendChild(div);
+        window.dispatchEvent(new Event("liquid-glass"));
+
+        // const div = document.createElement('div');
+        // Object.assign(div.style, {
+        //     position: 'fixed',
+        //     bottom: '8px',
+        //     left: '570px',
+        //     zIndex: 100,
+        // });
+        // div.innerHTML = `<lg-panel radius="20" refraction="40" bezel="0.5" curvature="4" chroma="0.15" blur="1.5" specular="0.1" tone="dark">
+        //     <div contenteditable placeholder="Type something" style="width: 1200px; border-radius: 20px; padding: 10px; outline: none; border: none;">
+        //         b<br/>
+        //         b<br/>
+        //         b<br/>
+        //     </div>
+        // </lg-panel>`
+        // document.body.appendChild(div);
     } catch (e) {
     }
 })();
@@ -1174,6 +1176,10 @@
         document.body.addEventListener('mouseup', onMouseUp);
         document.body.addEventListener('wheel', onScroll);
         document.body.addEventListener('keydown', onKeydown, true);
+        window.addEventListener("liquid-glass", () => {
+            console.log(document.querySelector('.form-input'));
+        });
+
         requestAnimationFrame(() => setBackground());
 
         window.addEventListener("list_channel_response", () => {
