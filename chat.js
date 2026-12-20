@@ -4,6 +4,7 @@
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
         const components = await import(`${CDN_BASE_URL}@${CDNSHA}/components.js`);
+        window.configure = components.configure;
         window.dispatchEvent(new Event("liquid-glass"));
 
         // const div = document.createElement('div');
