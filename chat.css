@@ -1228,6 +1228,10 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     align-items: center;
 }
 
+.chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex {
+    padding: .25rem;
+}
+
 .chat-input-messages #chat-toolbar-section > .d-flex *:not(svg),
 .chat-input-messages #chat-toolbar-section .lg-panel__body > .d-flex *:not(svg) {
     padding: 0 !important;
@@ -1277,6 +1281,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow: none !important;
+    transform: translateY(.25rem);
 }
 
 .chat-input-messages .chat-input-wrapper .form-input#dm-input {
