@@ -2,7 +2,7 @@
     try {
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
-        const components = await import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`);
+        const components = await import(`${CDN_BASE_URL}@${CDNSHA}/components.js`);
         const div = document.createElement('div');
         Object.assign(div.style, {
             position: 'fixed',
