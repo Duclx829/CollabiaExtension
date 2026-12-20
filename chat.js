@@ -6,12 +6,12 @@
         const div = document.createElement('div');
         Object.assign(div.style, {
             position: 'fixed',
-            top: 0,
-            left: 0,
+            top: '40%',
+            left: '70%',
             zIndex: 100,
         });
         div.innerHTML = `<lg-panel radius="20" refraction="40" bezel="0.5" curvature="4" chroma="0.15" blur="0.5" specular="0.1" tone="dark">
-            <div contenteditable placeholder="Type something" style="min-width: 200px; border-radius: 20px">
+            <div contenteditable placeholder="Type something" style="min-width: 200px; border-radius: 20px; padding: 10px; outline: none; border: none;">
                 A<br/>
                 b<br/>
                 b<br/>
