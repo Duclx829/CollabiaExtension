@@ -1029,6 +1029,7 @@
             ) {
                 console.log('url_changes', true);
                 // enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
+                applyMessageInputLG();
                 clearTimeout(timeout);
                 applyDMBodyEvent();
                 timeout = setTimeout(() => {
