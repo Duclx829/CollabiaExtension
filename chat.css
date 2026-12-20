@@ -1277,7 +1277,6 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     overflow: hidden;
     /*touch-action: pan-y;*/
     /*isolation: isolate;*/
-    border-radius: 50px !important;
 }
 
 /*.chat-input-messages .chat-input-wrapper .form-input#dm-input::before {*/

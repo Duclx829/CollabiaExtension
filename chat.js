@@ -739,7 +739,7 @@
         if (!messageInput || messageInput.id === 'dm-input') return;
 
         messageInput.id = 'dm-input';
-        const lgPanel = `<lg-panel radius="30" refraction="55" bezel="0.5" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
+        const lgPanel = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
         const msgInputWrapper = messageInput.parentNode;
         msgInputWrapper.innerHTML = lgPanel;
         msgInputWrapper.childNodes.item(0).appendChild(messageInput);
