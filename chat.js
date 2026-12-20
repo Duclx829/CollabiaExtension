@@ -741,8 +741,10 @@
         chatToolbar.classList.add("liquid-glass");
         const div = document.createElement('div');
         div.innerHTML = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
-        div.childNodes.item(0).appendChild(chatToolbar.childNodes.item(0));
-        chatToolbar.replaceChild(div.childNodes.item(0), chatToolbar.childNodes.item(0));
+        const child = chatToolbar.childNodes.item(0);
+        div.childNodes.item(0).appendChild(child);
+        chatToolbar.innerHTML = '';
+        chatToolbar.appendChild(div);
     }
 
     const applyMessageInputLG = () => {
