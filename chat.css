@@ -1427,8 +1427,8 @@ body > .popover[role="tooltip"] .dialog-hover-group-container {
 }
 
 .chat-input-wrapper .form-input .input-group {
-    /*max-height: max(40svh, 300px) !important;*/
-    max-height: max(15svh, 70px) !important;
+    max-height: max(40svh, 300px) !important;
+    /*max-height: max(15svh, 70px) !important;*/
 }
 
 .chat-input-wrapper .form-input .input-group .cqThemeTagPeopleLeft {
