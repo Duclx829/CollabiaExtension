@@ -1272,43 +1272,44 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     position: relative;
     background: transparent !important;
     box-shadow: var( --liquid-glass-shadow) !important;
-    backdrop-filter: url(#liquid-glass);
-    -webkit-backdrop-filter: url(#liquid-glass);
+    /*backdrop-filter: url(#liquid-glass);*/
+    /*-webkit-backdrop-filter: url(#liquid-glass);*/
     overflow: hidden;
-    touch-action: pan-y;
-    isolation: isolate;
+    /*touch-action: pan-y;*/
+    /*isolation: isolate;*/
+    border-radius: 50px !important;
 }
 
-.chat-input-messages .chat-input-wrapper .form-input#dm-input::before {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: var(--liquid-glass-blur);
-    box-shadow: 0 0 7px -3px var(--liquid-glass-highlight);
-    mix-blend-mode: screen;
-    filter: blur(var(--liquid-glass-blur-level));
-    backdrop-filter: blur(var(--liquid-glass-blur-level));
-}
+/*.chat-input-messages .chat-input-wrapper .form-input#dm-input::before {*/
+/*    content: "";*/
+/*    position: absolute;*/
+/*    z-index: 2;*/
+/*    inset: 0;*/
+/*    border-radius: inherit;*/
+/*    pointer-events: none;*/
+/*    background: var(--liquid-glass-blur);*/
+/*    box-shadow: 0 0 7px -3px var(--liquid-glass-highlight);*/
+/*    mix-blend-mode: screen;*/
+/*    filter: blur(var(--liquid-glass-blur-level));*/
+/*    backdrop-filter: blur(var(--liquid-glass-blur-level));*/
+/*}*/
 
-.chat-input-messages .chat-input-wrapper .form-input#dm-input::after {
-    content: "";
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: var(--liquid-glass-inner-glow);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    mix-blend-mode: overlay;
-}
+/*.chat-input-messages .chat-input-wrapper .form-input#dm-input::after {*/
+/*    content: "";*/
+/*    position: absolute;*/
+/*    z-index: 3;*/
+/*    inset: 0;*/
+/*    border-radius: inherit;*/
+/*    pointer-events: none;*/
+/*    box-shadow: var(--liquid-glass-inner-glow);*/
+/*    border: 1px solid rgba(255, 255, 255, 0.05);*/
+/*    mix-blend-mode: overlay;*/
+/*}*/
 
-.chat-input-messages .chat-input-wrapper .form-input#dm-input > div {
-    position: relative;
-    z-index: 5;
-}
+/*.chat-input-messages .chat-input-wrapper .form-input#dm-input > div {*/
+/*    position: relative;*/
+/*    z-index: 5;*/
+/*}*/
 /*.chat-input-messages .chat-input-wrapper {*/
     /*box-shadow: 7px 8px 7px var(--c-glass);*/
     /*border-radius: 20px;*/
