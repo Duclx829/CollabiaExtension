@@ -1042,6 +1042,7 @@
             ) {
                 console.log('url_changes', true);
                 // enableLGFrame = requestAnimationFrame(() => enableLiquidGlass());
+                applyChatToolbarLG();
                 applyMessageInputLG();
                 clearTimeout(timeout);
                 applyDMBodyEvent();
@@ -1172,6 +1173,7 @@
 
     const onLGComponentEvent = () => {
         loadedLGComponents = true;
+        applyChatToolbarLG();
         applyMessageInputLG();
     }
 
