@@ -745,7 +745,7 @@
             const minInput = 20;
             const maxInput = 400;
             const minOutput = 0.2;
-            const maxOutput = 0.75;
+            const maxOutput = 0.65;
 
             function smoothReverse(input) {
                 const normalized = (input - minInput) / (maxInput - minInput);

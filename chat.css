@@ -1286,14 +1286,9 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 
 .chat-input-messages .chat-input-wrapper .form-input#dm-input {
     position: relative;
-    background: transparent !important;
-    /*box-shadow: var( --liquid-glass-shadow) !important;*/
-    /*backdrop-filter: url(#liquid-glass);*/
-    /*-webkit-backdrop-filter: url(#liquid-glass);*/
+    background: hsl(0deg 0% 100% / 5%) !important;
     overflow: hidden;
     margin-top: .5rem;
-    /*touch-action: pan-y;*/
-    /*isolation: isolate;*/
 }
 
 /*.chat-input-messages .chat-input-wrapper .form-input#dm-input::before {*/
