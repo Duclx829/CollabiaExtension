@@ -3,10 +3,7 @@
     try {
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
-        const [lg, components] = await Promise.all([
-            import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`),
-            import(`${CDN_BASE_URL}@${CDNSHA}/components.js`),
-        ]);
+        const lg = await import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`);
         window.liquidGlass = lg;
         window.dispatchEvent(new Event("liquid-glass"));
     } catch (e) {
@@ -710,13 +707,24 @@
         const chatToolbar = document.querySelector("#container-write-message #chat-toolbar-section");
         if (!chatToolbar || chatToolbar.classList.contains("liquid-glass")) return;
 
-        chatToolbar.classList.add("liquid-glass");
-        const div = document.createElement('div');
-        div.innerHTML = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
-        const child = chatToolbar.childNodes.item(0);
-        div.childNodes.item(0).appendChild(child);
-        chatToolbar.innerHTML = '';
-        chatToolbar.appendChild(div);
+        try {
+            const glassEffect = window.liquidGlass.createGlass(chatToolbar, {
+                fit: true,
+                bezel: 0.2,
+                refraction: 28,
+                curvature: 3,
+                ior: 1.5,
+                chroma: 0.2,
+                blur: 0.5,
+                specular: 0.05,
+                radius: 20,
+                mode: 'backdrop'
+            });
+            chatToolbar.classList.add("liquid-glass");
+            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.6 })));
+        } catch (e) {
+            console.log('[LG ERROR]: ', e)
+        }
     }
 
     const applyMessageInputLG = () => {
@@ -786,11 +794,6 @@
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
-
-        // const lgPanel = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
-        // const msgInputWrapper = messageInput.parentNode;
-        // msgInputWrapper.innerHTML = lgPanel;
-        // msgInputWrapper.childNodes.item(0).appendChild(messageInput);
     }
 
     const enableLiquidGlass = async () => {
