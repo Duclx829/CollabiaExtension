@@ -797,265 +797,265 @@
     }
 
     const enableLiquidGlass = async () => {
-        let messageInput;
-        console.log('liquid_glass', 'RUN');
-        console.time('liquid_glass');
-        try {
-            messageInput = await trackMessageInput();
-            console.log('liquid_glass', messageInput);
-        } catch (e) {
-            console.log('liquid_glass', e);
-            return;
-        }
-
-        console.timeEnd('liquid_glass');
-        if (!messageInput || messageInput.id === 'dm-input')
-            return;
-
-        createLQFElement();
-        if (!liquidGlassFilterElement) return;
-
-        document.body.appendChild(liquidGlassFilterElement);
-        const glass = messageInput;
-        const filter = document.getElementById("liquid-glass");
-        const borderImage = document.getElementById("glass-border");
-        const displacementBlur = document.getElementById("displacement-blur");
-        const displacementMap = document.getElementById("displacement-map");
-        if (!glass || !filter || !borderImage || !displacementBlur || !displacementMap) {
-            console.log(
-                "[ERROR]: Liquid Glass: Missing elements.",
-                !glass ? "#glass" :
-                    !filter ? "#filter" :
-                        !borderImage ? "#borderImage" :
-                            !displacementBlur ? "#displacementBlur" :
-                                !displacementMap ? "#displacementMap" :
-                                    ""
-            );
-            liquidGlassFilterElement.remove();
-            liquidGlassFilterElement = null;
-            return;
-        }
-
-        messageInput.id = 'dm-input';
-        const CONFIG = {
-            displacementBlur: 1.5,
-            minDisplacement: 20,
-            maxDisplacement: 40,
-            refractionBand: 30,
-            refractionStrength: 0.82,
-            finalBlur: 0.15
-        };
-
-        let resizeFrame = null;
-        let previousWidth = 0;
-        let previousHeight = 0;
-
-        // ----------------------------------------
-        // Utilities
-        // ----------------------------------------
-
-        function createDisplacementMap(
-            width,
-            height,
-            padding,
-            radius,
-            band,
-            strength
-        ) {
-            const canvas = document.createElement("canvas");
-
-            canvas.width = Math.ceil(width + padding * 2);
-            canvas.height = Math.ceil(height + padding * 2);
-
-            const ctx = canvas.getContext("2d");
-            const imageData = ctx.createImageData(
-                canvas.width,
-                canvas.height
-            );
-
-            const data = imageData.data;
-
-            const cx = width / 2;
-            const cy = height / 2;
-
-            const halfWidth = width / 2;
-            const halfHeight = height / 2;
-
-            const clamp = (value, min, max) =>
-                Math.max(min, Math.min(max, value));
-
-            const smoothstep = value => {
-                const t = clamp(value, 0, 1);
-                return t * t * (3 - 2 * t);
-            };
-
-            for (let py = 0; py < canvas.height; py++) {
-                for (let px = 0; px < canvas.width; px++) {
-
-                    const x = px - padding;
-                    const y = py - padding;
-
-                    const qx = Math.abs(x - cx) - (halfWidth - radius);
-                    const qy = Math.abs(y - cy) - (halfHeight - radius);
-
-                    const outsideX = Math.max(qx, 0);
-                    const outsideY = Math.max(qy, 0);
-
-                    const distance =
-                        Math.hypot(outsideX, outsideY) +
-                        Math.min(Math.max(qx, qy), 0) -
-                        radius;
-
-                    let nx = 0;
-                    let ny = 0;
-
-                    // Outward normal
-                    if (qx > 0 && qy > 0) {
-                        const length = Math.hypot(qx, qy) || 1;
-
-                        nx = Math.sign(x - cx) * qx / length;
-                        ny = Math.sign(y - cy) * qy / length;
-
-                    } else if (qx > qy) {
-                        nx = Math.sign(x - cx);
-
-                    } else {
-                        ny = Math.sign(y - cy);
-                    }
-
-                    // Only refract inside the glass.
-                    // The effect fades toward the center.
-                    const insideDistance = Math.max(0, -distance);
-
-                    const intensity = distance <= 0
-                        ? 1 - smoothstep(insideDistance / band)
-                        : 0;
-
-                    const displacementX = nx * intensity * strength;
-                    const displacementY = ny * intensity * strength;
-
-                    const index = (py * canvas.width + px) * 4;
-
-                    // 128 = neutral displacement
-                    data[index] = clamp(
-                        Math.round(128 + displacementX * 255),
-                        0, 255
-                    );
-
-                    data[index + 1] = clamp(
-                        Math.round(128 + displacementY * 255),
-                        0, 255
-                    );
-
-                    data[index + 2] = 128;
-                    data[index + 3] = 255;
-                }
-            }
-
-            ctx.putImageData(imageData, 0, 0);
-
-            return canvas.toDataURL("image/png");
-        }
-
-        function createSVGData(svg) {
-            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-        }
-
-        function setAttributes(element, attributes) {
-            Object.entries(attributes).forEach(([key, value]) => {
-                element.setAttribute(key, value);
-            });
-        }
-
-        // ----------------------------------------
-        // Update SVG filter
-        // ----------------------------------------
-        function updateFilter() {
-            const rect = glass.getBoundingClientRect();
-
-            const width = rect.width;
-            const height = rect.height;
-
-            if (!width || !height) return;
-
-            if (
-                width === previousWidth &&
-                height === previousHeight
-            ) return;
-
-            previousWidth = width;
-            previousHeight = height;
-
-            const minDimension = Math.min(width, height);
-
-            const scale = Math.max(
-                CONFIG.minDisplacement,
-                Math.min(
-                    CONFIG.maxDisplacement,
-                    minDimension * 0.12
-                )
-            );
-
-            const blur = CONFIG.displacementBlur;
-
-            const padding = Math.ceil(
-                scale + blur * 3 + CONFIG.finalBlur * 3 + 8
-            );
-
-            const radius = Math.min(
-                parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
-                width / 2,
-                height / 2
-            );
-
-            // Generate edge-only displacement texture
-            const texture = createDisplacementMap(
-                width,
-                height,
-                padding,
-                radius,
-                CONFIG.refractionBand,
-                CONFIG.refractionStrength
-            );
-
-            // Filter region
-            setAttributes(filter, {
-                x: -padding,
-                y: -padding,
-                width: width + padding * 2,
-                height: height + padding * 2,
-                filterUnits: "userSpaceOnUse",
-                primitiveUnits: "userSpaceOnUse"
-            });
-
-            // Displacement settings
-            displacementBlur.setAttribute("stdDeviation", blur);
-            displacementMap.setAttribute("scale", scale);
-
-            // Keep the texture aligned with the filter region
-            setAttributes(borderImage, {
-                href: texture,
-                x: -padding,
-                y: -padding,
-                width: width + padding * 2,
-                height: height + padding * 2,
-                preserveAspectRatio: "none"
-            });
-        }
-
-        const resizeObserver = new ResizeObserver(entries => {
-            const entry = entries[0];
-            if (!entry) return;
-
-            cancelAnimationFrame(resizeFrame);
-            resizeFrame = requestAnimationFrame(updateFilter);
-        });
-        resizeObserver.observe(glass);
-        updateFilter();
-        window.addEventListener("pagehide", () => {
-            resizeObserver.disconnect();
-            cancelAnimationFrame(resizeFrame);
-        }, { once: true });
+        // let messageInput;
+        // console.log('liquid_glass', 'RUN');
+        // console.time('liquid_glass');
+        // try {
+        //     messageInput = await trackMessageInput();
+        //     console.log('liquid_glass', messageInput);
+        // } catch (e) {
+        //     console.log('liquid_glass', e);
+        //     return;
+        // }
+        //
+        // console.timeEnd('liquid_glass');
+        // if (!messageInput || messageInput.id === 'dm-input')
+        //     return;
+        //
+        // createLQFElement();
+        // if (!liquidGlassFilterElement) return;
+        //
+        // // document.body.appendChild(liquidGlassFilterElement);
+        // const glass = messageInput;
+        // const filter = document.getElementById("liquid-glass");
+        // const borderImage = document.getElementById("glass-border");
+        // const displacementBlur = document.getElementById("displacement-blur");
+        // const displacementMap = document.getElementById("displacement-map");
+        // if (!glass || !filter || !borderImage || !displacementBlur || !displacementMap) {
+        //     console.log(
+        //         "[ERROR]: Liquid Glass: Missing elements.",
+        //         !glass ? "#glass" :
+        //             !filter ? "#filter" :
+        //                 !borderImage ? "#borderImage" :
+        //                     !displacementBlur ? "#displacementBlur" :
+        //                         !displacementMap ? "#displacementMap" :
+        //                             ""
+        //     );
+        //     liquidGlassFilterElement.remove();
+        //     liquidGlassFilterElement = null;
+        //     return;
+        // }
+        //
+        // messageInput.id = 'dm-input';
+        // const CONFIG = {
+        //     displacementBlur: 1.5,
+        //     minDisplacement: 20,
+        //     maxDisplacement: 40,
+        //     refractionBand: 30,
+        //     refractionStrength: 0.82,
+        //     finalBlur: 0.15
+        // };
+        //
+        // let resizeFrame = null;
+        // let previousWidth = 0;
+        // let previousHeight = 0;
+        //
+        // // ----------------------------------------
+        // // Utilities
+        // // ----------------------------------------
+        //
+        // function createDisplacementMap(
+        //     width,
+        //     height,
+        //     padding,
+        //     radius,
+        //     band,
+        //     strength
+        // ) {
+        //     const canvas = document.createElement("canvas");
+        //
+        //     canvas.width = Math.ceil(width + padding * 2);
+        //     canvas.height = Math.ceil(height + padding * 2);
+        //
+        //     const ctx = canvas.getContext("2d");
+        //     const imageData = ctx.createImageData(
+        //         canvas.width,
+        //         canvas.height
+        //     );
+        //
+        //     const data = imageData.data;
+        //
+        //     const cx = width / 2;
+        //     const cy = height / 2;
+        //
+        //     const halfWidth = width / 2;
+        //     const halfHeight = height / 2;
+        //
+        //     const clamp = (value, min, max) =>
+        //         Math.max(min, Math.min(max, value));
+        //
+        //     const smoothstep = value => {
+        //         const t = clamp(value, 0, 1);
+        //         return t * t * (3 - 2 * t);
+        //     };
+        //
+        //     for (let py = 0; py < canvas.height; py++) {
+        //         for (let px = 0; px < canvas.width; px++) {
+        //
+        //             const x = px - padding;
+        //             const y = py - padding;
+        //
+        //             const qx = Math.abs(x - cx) - (halfWidth - radius);
+        //             const qy = Math.abs(y - cy) - (halfHeight - radius);
+        //
+        //             const outsideX = Math.max(qx, 0);
+        //             const outsideY = Math.max(qy, 0);
+        //
+        //             const distance =
+        //                 Math.hypot(outsideX, outsideY) +
+        //                 Math.min(Math.max(qx, qy), 0) -
+        //                 radius;
+        //
+        //             let nx = 0;
+        //             let ny = 0;
+        //
+        //             // Outward normal
+        //             if (qx > 0 && qy > 0) {
+        //                 const length = Math.hypot(qx, qy) || 1;
+        //
+        //                 nx = Math.sign(x - cx) * qx / length;
+        //                 ny = Math.sign(y - cy) * qy / length;
+        //
+        //             } else if (qx > qy) {
+        //                 nx = Math.sign(x - cx);
+        //
+        //             } else {
+        //                 ny = Math.sign(y - cy);
+        //             }
+        //
+        //             // Only refract inside the glass.
+        //             // The effect fades toward the center.
+        //             const insideDistance = Math.max(0, -distance);
+        //
+        //             const intensity = distance <= 0
+        //                 ? 1 - smoothstep(insideDistance / band)
+        //                 : 0;
+        //
+        //             const displacementX = nx * intensity * strength;
+        //             const displacementY = ny * intensity * strength;
+        //
+        //             const index = (py * canvas.width + px) * 4;
+        //
+        //             // 128 = neutral displacement
+        //             data[index] = clamp(
+        //                 Math.round(128 + displacementX * 255),
+        //                 0, 255
+        //             );
+        //
+        //             data[index + 1] = clamp(
+        //                 Math.round(128 + displacementY * 255),
+        //                 0, 255
+        //             );
+        //
+        //             data[index + 2] = 128;
+        //             data[index + 3] = 255;
+        //         }
+        //     }
+        //
+        //     ctx.putImageData(imageData, 0, 0);
+        //
+        //     return canvas.toDataURL("image/png");
+        // }
+        //
+        // function createSVGData(svg) {
+        //     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        // }
+        //
+        // function setAttributes(element, attributes) {
+        //     Object.entries(attributes).forEach(([key, value]) => {
+        //         element.setAttribute(key, value);
+        //     });
+        // }
+        //
+        // // ----------------------------------------
+        // // Update SVG filter
+        // // ----------------------------------------
+        // function updateFilter() {
+        //     const rect = glass.getBoundingClientRect();
+        //
+        //     const width = rect.width;
+        //     const height = rect.height;
+        //
+        //     if (!width || !height) return;
+        //
+        //     if (
+        //         width === previousWidth &&
+        //         height === previousHeight
+        //     ) return;
+        //
+        //     previousWidth = width;
+        //     previousHeight = height;
+        //
+        //     const minDimension = Math.min(width, height);
+        //
+        //     const scale = Math.max(
+        //         CONFIG.minDisplacement,
+        //         Math.min(
+        //             CONFIG.maxDisplacement,
+        //             minDimension * 0.12
+        //         )
+        //     );
+        //
+        //     const blur = CONFIG.displacementBlur;
+        //
+        //     const padding = Math.ceil(
+        //         scale + blur * 3 + CONFIG.finalBlur * 3 + 8
+        //     );
+        //
+        //     const radius = Math.min(
+        //         parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 24,
+        //         width / 2,
+        //         height / 2
+        //     );
+        //
+        //     // Generate edge-only displacement texture
+        //     const texture = createDisplacementMap(
+        //         width,
+        //         height,
+        //         padding,
+        //         radius,
+        //         CONFIG.refractionBand,
+        //         CONFIG.refractionStrength
+        //     );
+        //
+        //     // Filter region
+        //     setAttributes(filter, {
+        //         x: -padding,
+        //         y: -padding,
+        //         width: width + padding * 2,
+        //         height: height + padding * 2,
+        //         filterUnits: "userSpaceOnUse",
+        //         primitiveUnits: "userSpaceOnUse"
+        //     });
+        //
+        //     // Displacement settings
+        //     displacementBlur.setAttribute("stdDeviation", blur);
+        //     displacementMap.setAttribute("scale", scale);
+        //
+        //     // Keep the texture aligned with the filter region
+        //     setAttributes(borderImage, {
+        //         href: texture,
+        //         x: -padding,
+        //         y: -padding,
+        //         width: width + padding * 2,
+        //         height: height + padding * 2,
+        //         preserveAspectRatio: "none"
+        //     });
+        // }
+        //
+        // const resizeObserver = new ResizeObserver(entries => {
+        //     const entry = entries[0];
+        //     if (!entry) return;
+        //
+        //     cancelAnimationFrame(resizeFrame);
+        //     resizeFrame = requestAnimationFrame(updateFilter);
+        // });
+        // resizeObserver.observe(glass);
+        // updateFilter();
+        // window.addEventListener("pagehide", () => {
+        //     resizeObserver.disconnect();
+        //     cancelAnimationFrame(resizeFrame);
+        // }, { once: true });
     }
 
     const onUrlChanges = () => {
