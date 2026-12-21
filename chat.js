@@ -731,7 +731,7 @@
                 refraction: 28,
                 curvature: 3,
                 ior: 1.5,
-                chroma: 0.3,
+                chroma: 0.2,
                 blur: 0.5,
                 specular: 0.05,
                 radius: 20,
@@ -739,7 +739,30 @@
             });
             window.glassEffect = glassEffect;
             messageInput.id = 'dm-input';
-            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.7 })));
+            // requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.7 })));
+
+            let previousHeight = 0;
+            const minInput = 20;
+            const maxInput = 400;
+            const minOutput = 0.2;
+            const maxOutput = 0.75;
+
+            function smoothReverse(input) {
+                const normalized = (input - minInput) / (maxInput - minInput);
+                const output = maxOutput - normalized * (maxOutput - minOutput);
+
+                return Math.max(Math.min(Math.round(output / 0.05) * 0.05, maxOutput), minOutput);
+            }
+
+            const resizeObserver = new ResizeObserver(entries => {
+                const { width, height } = entries[0].contentRect;
+                if (Math.abs(height - previousHeight) < 1) return;
+
+                previousHeight = height;
+                requestAnimationFrame(() => glassEffect.update({ bezel: smoothReverse(height) }));
+            });
+
+            resizeObserver.observe(messageInput);
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
