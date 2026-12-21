@@ -739,7 +739,7 @@
             });
             window.glassEffect = glassEffect;
             messageInput.id = 'dm-input';
-            glassEffect.update({ bezel: 0.7 });
+            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.7 })));
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
