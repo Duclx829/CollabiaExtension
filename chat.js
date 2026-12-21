@@ -731,14 +731,15 @@
                 refraction: 28,
                 curvature: 3,
                 ior: 1.5,
-                chroma: 0.15,
-                blur: 0,
-                specular: 0.15,
+                chroma: 0.3,
+                blur: 0.5,
+                specular: 0.05,
                 radius: 20,
                 mode: 'backdrop'
             });
             window.glassEffect = glassEffect;
             messageInput.id = 'dm-input';
+            glassEffect.update({ bezel: 0.7 });
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
