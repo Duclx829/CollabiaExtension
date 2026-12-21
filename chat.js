@@ -3,25 +3,18 @@
     try {
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
+        const lg = await import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`);
+        window.liquidGlass = lg;
+    } catch (e) {
+    }
+})();
+(async () => {
+    try {
+        const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
+        const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
         const components = await import(`${CDN_BASE_URL}@${CDNSHA}/components.js`);
         window.configure = components.configure;
         window.dispatchEvent(new Event("liquid-glass"));
-
-        // const div = document.createElement('div');
-        // Object.assign(div.style, {
-        //     position: 'fixed',
-        //     bottom: '8px',
-        //     left: '570px',
-        //     zIndex: 100,
-        // });
-        // div.innerHTML = `<lg-panel radius="20" refraction="55" bezel="0.5" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1" tone="dark">
-        //     <div contenteditable placeholder="Type something" style="width: 1200px; border-radius: 20px; padding: 10px; outline: none; border: none;">
-        //         b<br/>
-        //         b<br/>
-        //         b<br/>
-        //     </div>
-        // </lg-panel>`
-        // document.body.appendChild(div);
     } catch (e) {
     }
 })();
