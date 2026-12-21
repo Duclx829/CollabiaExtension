@@ -737,6 +737,7 @@
                 radius: 20,
                 mode: 'backdrop'
             });
+            window.glassEffect = glassEffect;
             messageInput.id = 'dm-input';
         } catch (e) {
             console.log('[LG ERROR]: ', e)
