@@ -763,6 +763,26 @@
             });
 
             resizeObserver.observe(messageInput);
+            const txtArea = messageInput.querySelector('#message-textarea');
+            if (txtArea) {
+                txtArea.addEventListener('input', () => {
+                    const innerTxt = txtArea.innerText;
+                    if (innerTxt === '') return;
+
+                    if (innerTxt === '\n') {
+                        txtArea.innerText = '';
+                        glassEffect.update({ blur: 0.5 })
+                        return;
+                    }
+
+                    if (glassEffect.params?.blur === 0.5)
+                        glassEffect.update({ blur: 5 })
+                }, { signal: abortController.signal });
+                txtArea.addEventListener('focusin', () => {
+                    if (txtArea.innerText) glassEffect.update({ blur: 5 });
+                }, { signal: abortController.signal });
+                txtArea.addEventListener('focusout', () => glassEffect.update({ blur: 0.5 }), { signal: abortController.signal });
+            }
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
