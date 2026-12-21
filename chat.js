@@ -3,17 +3,11 @@
     try {
         const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
         const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
-        const lg = await import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`);
+        const [lg, components] = await Promise.all([
+            import(`${CDN_BASE_URL}@${CDNSHA}/liquid-glass.js`),
+            import(`${CDN_BASE_URL}@${CDNSHA}/components.js`),
+        ]);
         window.liquidGlass = lg;
-    } catch (e) {
-    }
-})();
-(async () => {
-    try {
-        const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
-        const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
-        const components = await import(`${CDN_BASE_URL}@${CDNSHA}/components.js`);
-        window.configure = components.configure;
         window.dispatchEvent(new Event("liquid-glass"));
     } catch (e) {
     }
@@ -29,7 +23,6 @@
     let mouseHoverTimeout;
     let leftMouseHoldTimeout;
     let middleClickLongpressTimeout;
-    let contextmenuOpenedByHold;
     let isMouseout;
     const timeout = {};
     const interval = {};
@@ -671,24 +664,9 @@
         smoothScroll(container, container.scrollTop + offset, 200);
     }
 
-    let messageContainer, showSTOButton = false, urlChangeCount = 0;
-    const handleMsgContainerScroll = (e) => {
-        // requestAnimationFrame(() => {
-        //     const scrollHeight = e.target.scrollHeight;
-        //     if (scrollHeight >= -200 && !showSTOButton) {
-        //         const toBottomBtn = e.target?.children?.item(0)?.children?.item(1);
-        //         if (toBottomBtn && toBottomBtn.classList?.value === 'position-absolute shadow') {
-        //             showSTOButton = true;
-        //             toBottomBtn.setAttribute('data-stb-status', 'active');
-        //         }
-        //     } else {
-        //         showSTOButton = false;
-        //     }
-        // })
-    }
-
-
     const chatPathName = new URL(location.href).pathname;
+
+    let urlChangeCount = 0;
     let dmBodySelectorTimeout, dmBody;
     const onDMBodyMouseLeave = (e) => {
         clearTimeout(mouseStopTimeout);
@@ -746,12 +724,28 @@
 
         const messageInput = document.querySelector('#container-write-message .form-input');
         if (!messageInput || messageInput.id === 'dm-input') return;
+        try {
+            const glassEffect = window.liquidGlass.createGlass(messageInput, {
+                fit: true,
+                bezel: 0.25,
+                refraction: 28,
+                curvature: 3,
+                ior: 1.5,
+                chroma: 0.15,
+                blur: 0,
+                specular: 0.5,
+                radius: 20,
+                mode: 'backdrop'
+            });
+            messageInput.id = 'dm-input';
+        } catch (e) {
+            console.log('[LG ERROR]: ', e)
+        }
 
-        messageInput.id = 'dm-input';
-        const lgPanel = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
-        const msgInputWrapper = messageInput.parentNode;
-        msgInputWrapper.innerHTML = lgPanel;
-        msgInputWrapper.childNodes.item(0).appendChild(messageInput);
+        // const lgPanel = `<lg-panel radius="20" refraction="55" bezel="0.25" curvature="4.5" chroma="0.3" blur="0.5" specular="0.1"></lg-panel>`;
+        // const msgInputWrapper = messageInput.parentNode;
+        // msgInputWrapper.innerHTML = lgPanel;
+        // msgInputWrapper.childNodes.item(0).appendChild(messageInput);
     }
 
     const enableLiquidGlass = async () => {
@@ -1192,7 +1186,6 @@
         window.removeEventListener("theme-update", onThemeUpdate);
         window.removeEventListener("liquid-glass", onLGComponentEvent);
         if (sidebarContainer) sidebarContainer.removeEventListener('contextmenu', onSidebarContextMenu);
-        if (messageContainer) messageContainer.removeEventListener('scroll', handleMsgContainerScroll);
         if (liquidGlassFilterElement) {
             liquidGlassFilterElement?.remove();
             liquidGlassFilterElement = null;
@@ -1230,9 +1223,6 @@
                 }
             }));
         });
-
-        messageContainer = document.querySelector('#container-listMessage')
-        if (messageContainer) messageContainer.addEventListener('scroll', handleMsgContainerScroll);
 
         const { abort, signal } = new AbortController();
         window.addEventListener("channel_members_loaded", () => {
