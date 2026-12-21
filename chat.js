@@ -733,7 +733,7 @@
                 ior: 1.5,
                 chroma: 0.15,
                 blur: 0,
-                specular: 0.5,
+                specular: 0.15,
                 radius: 20,
                 mode: 'backdrop'
             });
