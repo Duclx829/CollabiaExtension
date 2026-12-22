@@ -693,7 +693,8 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 .dm-grid-container:has(> div > .dm-grid-item.border[data-is-file="false"]) {
     border-radius: 20px;
     overflow: visible !important;
-    /*width: fit-content !important;*/
+    width: fit-content !important;
+    max-width: min(480px,var(--chat-media-width));
 }
 
 .message-item[data-sender="me"].dm-grid-container {
