@@ -1067,7 +1067,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 .message-item:not(:has(.msg-item-image-stack)):has(.dm-grid-item.border[data-side="left"]) .wrap-emotion,
 .message-item:not(:has(.msg-item-image-stack)):has(.dm-grid-item.border[data-side="right"]) .wrap-emotion {
     right: anchor(--emotion-anchor right) !important;
-    bottom: calc(anchor(--emotion-anchor bottom) - 12px) !important;
+    bottom: calc(anchor(--emotion-anchor bottom) - 17px) !important;
 }
 
 .message-item .seen-chat {
