@@ -767,7 +767,11 @@
                 if (Math.abs(height - previousHeight) < 1) return;
 
                 previousHeight = height;
-                requestAnimationFrame(() => glassEffect.update({ bezel: smoothReverse(height) }));
+                const bezel = smoothReverse(height);
+                requestAnimationFrame(() => glassEffect.update({
+                    bezel,
+                    refraction: bezel * 100,
+                }));
             });
 
             resizeObserver.observe(messageInput);
