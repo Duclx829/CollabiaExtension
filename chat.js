@@ -721,7 +721,8 @@
                 mode: 'backdrop'
             });
             chatToolbar.classList.add("liquid-glass");
-            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.6, refraction: 60 })));
+            window.toolbar = glassEffect;
+            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.55, refraction: 55 })));
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
@@ -745,7 +746,7 @@
                 radius: 20,
                 mode: 'backdrop'
             });
-            window.glassEffect = glassEffect;
+            window.messageInput = glassEffect;
             messageInput.id = 'dm-input';
             // requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.7 })));
 
