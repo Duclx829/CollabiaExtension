@@ -721,7 +721,7 @@
                 mode: 'backdrop'
             });
             chatToolbar.classList.add("liquid-glass");
-            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.6 })));
+            requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.6, refraction: 60 })));
         } catch (e) {
             console.log('[LG ERROR]: ', e)
         }
