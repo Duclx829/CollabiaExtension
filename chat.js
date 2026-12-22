@@ -732,7 +732,7 @@
         if (!loadedLGComponents) return;
 
         const messageInput = document.querySelector('#container-write-message .form-input');
-        if (!messageInput || messageInput.id === 'dm-input') return;
+        if (!messageInput || messageInput.classList.contains('glass')) return;
         try {
             const glassEffect = window.liquidGlass.createGlass(messageInput, {
                 fit: true,
@@ -747,7 +747,7 @@
                 mode: 'backdrop'
             });
             window.messageInput = glassEffect;
-            messageInput.id = 'dm-input';
+            messageInput.classList.add('glass');
             // requestAnimationFrame(() => requestAnimationFrame(() => glassEffect.update({ bezel: 0.7 })));
 
             let previousHeight = 0;

@@ -1251,7 +1251,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
 
 .chat-input-messages > .d-flex.w-100 > div:first-child,
 .chat-input-messages #chat-toolbar-section:not(.liquid-glass),
-.chat-input-messages .chat-input-wrapper .form-input:not(#dm-input),
+.chat-input-messages .chat-input-wrapper .form-input:not(.glass),
 .chat-input-messages > .d-flex.w-100 > .btn {
     background: color-mix(in srgb, var(--c-glass-dm-input) 12%, transparent);
     backdrop-filter: blur(8px) saturate(var(--saturation));
@@ -1287,7 +1287,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
             0px 6px 16px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 8%), transparent);
 }
 
-.chat-input-messages .chat-input-wrapper .form-input#dm-input {
+.chat-input-messages .chat-input-wrapper .form-input.glass {
     position: relative;
     background: hsl(0deg 0% 100% / 5%) !important;
     overflow: hidden;
@@ -1340,6 +1340,11 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     /*box-shadow: 7px 8px 7px var(--c-glass);*/
     /*border-radius: 20px;*/
 /*}*/
+
+.chat-input-messages .chat-input-wrapper .form-input.glass .darkThemeTagPeopleLeft > a,
+.chat-input-messages .chat-input-wrapper .form-input.glass .cqThemeTagPeopleLeft > a {
+    background: #ffb9006e !important;
+}
 
 @keyframes anim {
     from {
