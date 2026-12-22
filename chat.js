@@ -714,7 +714,7 @@
                 refraction: 28,
                 curvature: 3,
                 ior: 1.5,
-                chroma: 0.2,
+                chroma: 0.1,
                 blur: 0.5,
                 specular: 0.05,
                 radius: 20,
@@ -739,7 +739,7 @@
                 refraction: 28,
                 curvature: 3,
                 ior: 1.5,
-                chroma: 0.2,
+                chroma: 0.1,
                 blur: 0.5,
                 specular: 0.05,
                 radius: 20,
@@ -753,7 +753,7 @@
             const minInput = 20;
             const maxInput = 400;
             const minOutput = 0.2;
-            const maxOutput = 0.65;
+            const maxOutput = 0.6;
 
             function smoothReverse(input) {
                 const normalized = (input - minInput) / (maxInput - minInput);
