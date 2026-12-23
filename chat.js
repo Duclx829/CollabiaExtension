@@ -729,9 +729,11 @@
     }
 
     const applyMessageInputLG = () => {
+        console.log('loaded?', loadedLGComponents)
         if (!loadedLGComponents) return;
 
         const messageInput = document.querySelector('#container-write-message .form-input');
+        console.log(messageInput);
         if (!messageInput || messageInput.classList.contains('glass')) return;
         try {
             const glassEffect = window.liquidGlass.createGlass(messageInput, {
