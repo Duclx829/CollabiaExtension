@@ -1113,6 +1113,7 @@
             return;
         }
 
+        await new Promise((resolve) => setTimeout(() => resolve(), 100));
         let imgExist;
         const imgSrc =
             mode === 'dark' ? `chrome-extension://${getExtRtID()}/image/bg-dark.png`
