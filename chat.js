@@ -1107,12 +1107,17 @@
     const isValidMode = (mode) => mode === 'dark' || mode === 'light';
 
     const setBackground = async (mode = localStorage.getItem('mode')) => {
-        if (!isValidMode(mode)) return;
+        console.group('set_background', mode);
+        if (!isValidMode(mode)) {
+            console.groupEnd();
+            return;
+        }
 
         let imgExist;
         const imgSrc =
             mode === 'dark' ? `chrome-extension://${getExtRtID()}/image/bg-dark.png`
                 : `chrome-extension://${getExtRtID()}/image/bg-light.png`;
+        console.log(imgSrc);
         try {
             imgExist = await isImgExist(imgSrc);
         } catch (e) {
@@ -1130,7 +1135,11 @@
         else
             document.body.style.setProperty('--app-chat-frame-bg-image', `url(${imgSrc})`);
 
-        if (!imgExist) return;
+        console.log('exist', imgExist);
+        if (!imgExist) {
+            console.groupEnd();
+            return;
+        }
 
         const wrapper = document.querySelector('body > #root');
         console.log({
@@ -1140,9 +1149,13 @@
         if (
             !wrapper ||
             wrapper.classList.contains('has-bg')
-        ) return;
+        ) {
+            console.groupEnd();
+            return;
+        }
 
         wrapper.classList.add('has-bg');
+        console.groupEnd();
     }
 
     const onThemeUpdate = (event) => {
