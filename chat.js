@@ -1112,12 +1112,16 @@
             console.groupEnd();
             return;
         }
+        let extRtID = getExtRtID();
+        if (!extRtID) {
+            await new Promise((resolve) => setTimeout(() => resolve(), 200));
+            extRtID = getExtRtID();
+        }
 
-        await new Promise((resolve) => setTimeout(() => resolve(), 100));
         let imgExist;
         const imgSrc =
-            mode === 'dark' ? `chrome-extension://${getExtRtID()}/image/bg-dark.png`
-                : `chrome-extension://${getExtRtID()}/image/bg-light.png`;
+            mode === 'dark' ? `chrome-extension://${extRtID}/image/bg-dark.png`
+                : `chrome-extension://${extRtID}/image/bg-light.png`;
         console.log(imgSrc);
         try {
             imgExist = await isImgExist(imgSrc);
