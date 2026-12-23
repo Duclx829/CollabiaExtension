@@ -701,10 +701,15 @@
         return null;
     }
 
-    const applyChatToolbarLG = () => {
+    const applyChatToolbarLG = async () => {
         if (!loadedLGComponents) return;
 
-        const chatToolbar = document.querySelector("#container-write-message #chat-toolbar-section");
+        let chatToolbar = document.querySelector("#container-write-message #chat-toolbar-section");
+        if (chatToolbar == null) {
+            await new Promise((resolve) => setTimeout(() => resolve(), 200));
+            chatToolbar = document.querySelector("#container-write-message #chat-toolbar-section");
+        }
+
         if (!chatToolbar || chatToolbar.classList.contains("liquid-glass")) return;
 
         try {
@@ -734,7 +739,7 @@
         let messageInput = document.querySelector('#container-write-message .form-input');
         if (messageInput == null) {
             await new Promise((resolve) => setTimeout(() => resolve(), 200));
-            messageInput = document.querySelector('#container-write-message .form-input')
+            messageInput = document.querySelector('#container-write-message .form-input');
         }
 
         if (!messageInput || messageInput.classList.contains('glass')) return;
