@@ -728,13 +728,17 @@
         }
     }
 
-    const applyMessageInputLG = () => {
-        console.log('loaded?', loadedLGComponents)
+    const applyMessageInputLG = async () => {
         if (!loadedLGComponents) return;
 
-        const messageInput = document.querySelector('#container-write-message .form-input');
-        console.log(messageInput);
+        let messageInput = document.querySelector('#container-write-message .form-input');
+        if (messageInput == null) {
+            await new Promise((resolve) => setTimeout(() => resolve(), 200));
+            messageInput = document.querySelector('#container-write-message .form-input')
+        }
+
         if (!messageInput || messageInput.classList.contains('glass')) return;
+
         try {
             const glassEffect = window.liquidGlass.createGlass(messageInput, {
                 fit: true,
