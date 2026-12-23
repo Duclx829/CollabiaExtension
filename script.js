@@ -170,7 +170,6 @@ const appendScript = (id, src) => {
         if (!messages || !messages.length || !Array.isArray(messages))
             return;
 
-        console.log('msg_evt', {channelId, msgEvent, messages});
         if (channelId) {
             if (!channelMsgCache[channelId])
                 channelMsgCache[channelId] = [];
@@ -202,103 +201,100 @@ const appendScript = (id, src) => {
         }
 
         const listMsgs = document.querySelector('#container-listMessage');
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                const msgElements = messages.map((msg, idx, arr) => {
-                    const msgElement = listMsgs.querySelector(`#${CSS.escape(String(msg.id))}.message-item`);
-                    if (!msgElement) return;
+        requestAnimationFrame(async () => {
+            await new Promise((resolve) => setTimeout(() => resolve(), 100));
+            for (const [idx, msg] of messages.entries()) {
+                let msgElement = listMsgs.querySelector(`#${CSS.escape(String(msg.id))}.message-item`);
+                if (msgElement === undefined) {
+                    await new Promise((resolve) => setTimeout(() => resolve(), 50));
+                    msgElement = listMsgs.querySelector(`#${CSS.escape(String(msg.id))}.message-item`)
+                }
 
-                    const usrId = msg.user_id;
-                    msgElement.setAttribute('data-sender-id', msg.user_id);
-                    const prevSibling = msgElement.previousSibling;
-                    const prevSiblingId = prevSibling?.getAttribute('data-sender-id');
+                if (!msgElement) continue;
 
-                    if (msgEvent) {
-                        const nextSibling = msgElement.nextElementSibling;
-                        const nextSiblingId = nextSibling?.getAttribute('data-sender-id');
-                        if (usrId === nextSiblingId) {
-                            const nextSiblingGroupType = nextSibling.getAttribute('data-msg-group');
-                            // console.log('msg_evt', 'same user', nextSiblingGroupType);
-                            if (nextSiblingGroupType === 'start')
-                                nextSibling.setAttribute('data-msg-group', 'child');
-                            else if (!nextSiblingGroupType)
-                                nextSibling.setAttribute('data-msg-group', 'end');
+                const usrId = msg.user_id;
+                msgElement.setAttribute('data-sender-id', msg.user_id);
+                const prevSibling = msgElement.previousSibling;
+                const prevSiblingId = prevSibling?.getAttribute('data-sender-id');
 
-                            msgElement.setAttribute('data-msg-group', 'start');
-                        }
+                if (msgEvent) {
+                    const nextSibling = msgElement.nextElementSibling;
+                    const nextSiblingId = nextSibling?.getAttribute('data-sender-id');
+                    if (usrId === nextSiblingId) {
+                        const nextSiblingGroupType = nextSibling.getAttribute('data-msg-group');
+                        if (nextSiblingGroupType === 'start')
+                            nextSibling.setAttribute('data-msg-group', 'child');
+                        else if (!nextSiblingGroupType)
+                            nextSibling.setAttribute('data-msg-group', 'end');
 
-                        return msgElement;
+                        msgElement.setAttribute('data-msg-group', 'start');
                     }
+                    continue;
+                }
 
-                    const nextMsgUserId = arr[idx+1]?.user_id;
-                    if (usrId === nextMsgUserId) {
-                        if (prevSiblingId && prevSiblingId === usrId) {
-                            if (prevSibling && !prevSibling.getAttribute('data-msg-group'))
-                                prevSibling.setAttribute('data-msg-group', 'start');
+                const nextMsgUserId = messages[idx+1]?.user_id;
+                if (usrId === nextMsgUserId) {
+                    if (prevSiblingId && prevSiblingId === usrId) {
+                        if (prevSibling && !prevSibling.getAttribute('data-msg-group'))
+                            prevSibling.setAttribute('data-msg-group', 'start');
 
-                            if (usrId === nextMsgUserId)
-                                msgElement.setAttribute('data-msg-group', 'child');
-                            else
-                                msgElement.setAttribute('data-msg-group', 'start');
-                        } else if (usrId === nextMsgUserId) {
-                            if (!prevSiblingId || prevSiblingId !== usrId)
-                                msgElement.setAttribute('data-msg-group', 'start');
-                        }
-                    } else if (prevSiblingId && prevSiblingId === usrId) {
-                        if (prevSibling?.getAttribute('data-msg-group') === 'end') {
-                            msgElement.previousSibling.setAttribute('data-msg-group', 'child');
-                            msgElement.setAttribute('data-msg-group', 'end');
-                        } else {
-                            if (!prevSibling?.getAttribute('data-msg-group'))
-                                msgElement.previousSibling?.setAttribute('data-msg-group', 'start');
-
-                            msgElement.setAttribute('data-msg-group', 'end');
-                        }
-                    }
-
-                    const mediaFiles = msg?.metadata?.files ?? [];
-                    if (mediaFiles.length) {
-                        const images = mediaFiles.filter((file) => file.mime_type === 'image');
-                        const files = mediaFiles.filter((file) => file.mime_type !== 'image');
-                        const mediaContainer = msgElement.querySelector('.dm-grid-container');
-                        // console.log('here_[media_container]', mediaContainer);
-
-                        if (mediaContainer) {
-                            if (images.length) {
-                                mediaContainer.classList.add('img-grid-container')
-                                const imageContainer = mediaContainer.childNodes.item(0);
-                                imageContainer.classList.add('image-stack');
-                                const totalImgs = images.length;
-                                if (totalImgs > 1)
-                                    imageContainer.classList.add('img-stack-multiple');
-
-                                if (totalImgs === 2) imageContainer.classList.add('img-split');
-                                else if (totalImgs === 3) imageContainer.classList.add('img-column');
-                                else if (totalImgs >= 4) imageContainer.classList.add('media-stack');
-                                else imageContainer.classList.add('img-single');
-                            }
-
-                            if (files.length) {
-                                mediaContainer.classList.add('file-grid-container')
-                                const fileContainer = mediaContainer.childNodes.item(!!images.length ? 1 : 0);
-                                fileContainer.classList.add('file-container');
-                                if (files.length > 1)
-                                    fileContainer.classList.add('multiple-files-container');
-                            }
-                        }
-                    }
-
-                    if (myId !== undefined) {
-                        if (usrId === myId)
-                            msgElement.setAttribute('data-sender', 'me');
+                        if (usrId === nextMsgUserId)
+                            msgElement.setAttribute('data-msg-group', 'child');
                         else
-                            msgElement.setAttribute('data-sender', 'others');
+                            msgElement.setAttribute('data-msg-group', 'start');
+                    } else if (usrId === nextMsgUserId) {
+                        if (!prevSiblingId || prevSiblingId !== usrId)
+                            msgElement.setAttribute('data-msg-group', 'start');
                     }
+                } else if (prevSiblingId && prevSiblingId === usrId) {
+                    if (prevSibling?.getAttribute('data-msg-group') === 'end') {
+                        msgElement.previousSibling.setAttribute('data-msg-group', 'child');
+                        msgElement.setAttribute('data-msg-group', 'end');
+                    } else {
+                        if (!prevSibling?.getAttribute('data-msg-group'))
+                            msgElement.previousSibling?.setAttribute('data-msg-group', 'start');
 
-                    return msgElement;
-                });
-                // console.log('here_ msgItems', msgElements);
-            }, 10);
+                        msgElement.setAttribute('data-msg-group', 'end');
+                    }
+                }
+
+                const mediaFiles = msg?.metadata?.files ?? [];
+                if (mediaFiles.length) {
+                    const images = mediaFiles.filter((file) => file.mime_type === 'image');
+                    const files = mediaFiles.filter((file) => file.mime_type !== 'image');
+                    const mediaContainer = msgElement.querySelector('.dm-grid-container');
+                    if (mediaContainer) {
+                        if (images.length) {
+                            mediaContainer.classList.add('img-grid-container')
+                            const imageContainer = mediaContainer.childNodes.item(0);
+                            imageContainer.classList.add('image-stack');
+                            const totalImgs = images.length;
+                            if (totalImgs > 1)
+                                imageContainer.classList.add('img-stack-multiple');
+
+                            if (totalImgs === 2) imageContainer.classList.add('img-split');
+                            else if (totalImgs === 3) imageContainer.classList.add('img-column');
+                            else if (totalImgs >= 4) imageContainer.classList.add('media-stack');
+                            else imageContainer.classList.add('img-single');
+                        }
+
+                        if (files.length) {
+                            mediaContainer.classList.add('file-grid-container')
+                            const fileContainer = mediaContainer.childNodes.item(!!images.length ? 1 : 0);
+                            fileContainer.classList.add('file-container');
+                            if (files.length > 1)
+                                fileContainer.classList.add('multiple-files-container');
+                        }
+                    }
+                }
+
+                if (myId === undefined) continue;
+
+                if (usrId === myId)
+                    msgElement.setAttribute('data-sender', 'me');
+                else
+                    msgElement.setAttribute('data-sender', 'others');
+            }
         });
     }
 
@@ -376,19 +372,11 @@ const appendScript = (id, src) => {
                             if (data?.broadcast?.channel_id === activeChannelId) {
                                 requestAnimationFrame(() =>
                                     requestAnimationFrame(() => {
-                                        if (post?.user_id === myId) {
+                                        if (post?.user_id === myId)
                                             document.querySelector(`#${CSS.escape(String(post.id))}.message-item`)?.setAttribute('data-sender', 'me');
-                                            console.log('here_[message from me]',
-                                                document.querySelector(`#${CSS.escape(String(post.id))}.message-item`),
-                                            );
-                                        } else {
+                                        else
                                             document.querySelector(`#${CSS.escape(String(post.id))}.message-item`)?.setAttribute('data-sender', 'others');
-                                            console.log('here_[message from others]',
-                                                document.querySelector(`#${CSS.escape(String(post.id))}.message-item`),
-                                            );
-                                        }
 
-                                        // console.log('msg_evt: received socket event')
                                         trackMessages(
                                             [{
                                                 id: post.id,
@@ -416,11 +404,6 @@ const appendScript = (id, src) => {
                                 );
                             }
                         }
-
-                        // console.log("here_[WS][RECEIVED_NEW_MESSAGE]", {
-                        //     url: ws.url,
-                        //     data: data?.data,
-                        // });
                     } catch (e) {
                         console.log('here_[ERROR]: ', e)
                     }
