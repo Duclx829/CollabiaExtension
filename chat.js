@@ -1133,6 +1133,10 @@
         if (!imgExist) return;
 
         const wrapper = document.querySelector('body > #root');
+        console.log({
+            wrapper,
+            cloned: wrapper.cloneNode(true)
+        });
         if (
             !wrapper ||
             wrapper.classList.contains('has-bg')
