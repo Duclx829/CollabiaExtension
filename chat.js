@@ -711,7 +711,7 @@
             const lg = await liquidGlass();
             if (!lg) return undefined;
 
-            const glassEffect = lg.createGlass(messageInput, {
+            const glassEffect = lg.createGlass(element, {
                 fit: true,
                 bezel: 0.25,
                 refraction: 28,
