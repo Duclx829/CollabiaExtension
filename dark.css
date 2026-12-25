@@ -40,6 +40,9 @@
     --color-message-sender-bg: #e5b94f;
     --color-message-sender-text: #242016;
 
+    --color-message-media-bg: rgb(66 63 58);
+    --color-message-media-shadow: rgba(0, 0, 0, 0.1);
+
     --color-hoveraction-bg: #49453f99;
     --color-hoveraction-border: rgba(255, 255, 255, 0.14);
     --color-hoveraction-shadow: rgba(100,100,100,0.3);

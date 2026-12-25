@@ -844,7 +844,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     z-index: 1;
 }
 
-.dm-grid-container:not(.img-grid-container, .file-grid-container) {
+.dm-grid-container:not(.img-grid-container, .file-grid-container)[data-only-one-resource="true"] {
     box-shadow: rgb(0 0 0 / 15%) 0px 2px 2.5px;
 }
 
