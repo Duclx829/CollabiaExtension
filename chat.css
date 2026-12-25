@@ -848,7 +848,7 @@ body #root.has-bg .message-item .wrap-emotion:not(:empty) {
     box-shadow: rgb(0 0 0 / 15%) 0px 2px 2.5px;
 }
 
-.dm-grid-container > .file-container.multiple-files-container {
+.dm-grid-container > div {
     display: flex !important;
     flex-wrap: wrap;
     gap: .2rem;
