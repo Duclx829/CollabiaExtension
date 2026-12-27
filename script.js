@@ -205,7 +205,7 @@ const appendScript = (id, src) => {
             await new Promise((resolve) => setTimeout(() => resolve(), 100));
             for (const [idx, msg] of messages.entries()) {
                 let msgElement = listMsgs.querySelector(`#${CSS.escape(String(msg.id))}.message-item`);
-                if (msgElement === undefined) {
+                if (msgElement == null) {
                     await new Promise((resolve) => setTimeout(() => resolve(), 50));
                     msgElement = listMsgs.querySelector(`#${CSS.escape(String(msg.id))}.message-item`)
                 }
