@@ -1,4 +1,4 @@
-let currentValue = nul;
+let currentValue = null;
 
 const clients = new Set();
 
