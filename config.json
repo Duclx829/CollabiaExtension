@@ -23,6 +23,11 @@
     {
       "matches": "all",
       "type": "script",
+      "name": "store"
+    },
+    {
+      "matches": "all",
+      "type": "script",
       "name": "localforage"
     },
     {
@@ -49,6 +54,11 @@
       "matches": ["/chat/main-content"],
       "type": "script",
       "name": "chat"
+    },
+    {
+      "matches": ["/chat/main-content"],
+      "type": "script",
+      "name": "redmine"
     },
     {
       "matches": ["/home/news-feed"],
