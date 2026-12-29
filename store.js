@@ -1,7 +1,10 @@
 class BehaviorSubject {
     constructor() {
+        const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
+        const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
+
         this.worker = new SharedWorker(
-            new URL("./dataWorker.js", import.meta.url),
+            new URL(`${CDN_BASE_URL}@${CDNSHA}/data-worker.js`, `${CDN_BASE_URL}@${CDNSHA}/store.js`),
             { type: "module" }
         );
 
