@@ -1,4 +1,4 @@
-(function () {
+(() => {
     function BehaviorSubject() {
         const observers = new Set();
 
