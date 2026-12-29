@@ -83,4 +83,4 @@
     }
 
     global.store = new BehaviorSubject();
-})(window);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
