@@ -13,8 +13,6 @@ const EXTENSION_RUNTIME_ID =
         ?.replace('chrome-extension://', '');
 sessionStorage.removeItem('ext_rt_url');
 
-importScripts(`${CDN_BASE_URL}@${CDNSHA}/data-worker${MINIFIED ? '.min' : ''}.js`);
-
 const appendStyleSheet = (id, href) => {
     try {
         const link =
@@ -58,7 +56,9 @@ async function loadWorker() {
     }
 }
 
-(async () => {
+(async function (global) {
+    importScripts("https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension@a7644d461118e7f16ba01f61e2dae0e6673c44c0/data-worker.js");
+
     sessionStorage.setItem('ext_rt_id', EXTENSION_RUNTIME_ID ?? '');
     const contentScript = {};
     const generateRandomHex = () => `${Date.now().toString(16)}${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0')}`;
@@ -432,4 +432,4 @@ async function loadWorker() {
         },
     });
     console.log("here_WebSocket listener installed!");
-})();
+})(window);
