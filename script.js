@@ -26,19 +26,32 @@ const appendStyleSheet = (id, href) => {
     }
 }
 
-const appendScript = (id, src) => {
-    try {
+const appendScript = async (id, src) => {
+    return new Promise((resolve, reject) => {
         if (id && !!document.getElementById(id))
-            return;
+            return Promise.resolve(id);
 
-        const script =
-            Object.assign(
-                document.createElement("script"),
-                {src: `${src}?v=${SHA_SHORTEN}`, type: 'text/javascript', id, defer: true},
-            );
+        const script = document.createElement('script');
+        script.src = `${src}?v=${SHA_SHORTEN}`;
+        script.type = 'text/javascript';
+        script.async = true;
+        script.defer = true;
+
+        script.onload = () => resolve(script);
+        script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
         (document.body || document.documentElement).append(script);
+    });
+}
+
+async function loadWorker() {
+    try {
+        const storeWorker = await appendScript('store-worker' , `${CDN_BASE_URL}@${CDNSHA}/store${MINIFIED ? '.min' : ''}.js`);
+        if (!storeWorker)
+            return Promise.reject();
+
+        return Promise.resolve();
     } catch (e) {
-        console.log('failed to load script.', e);
+        return Promise.reject();
     }
 }
 
@@ -46,6 +59,7 @@ const appendScript = (id, src) => {
     sessionStorage.setItem('ext_rt_id', EXTENSION_RUNTIME_ID ?? '');
     const contentScript = {};
     const generateRandomHex = () => `${Date.now().toString(16)}${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0')}`;
+    await loadWorker();
 
     const applyContentScript = (match, cScript) => {
         if (!cScript)

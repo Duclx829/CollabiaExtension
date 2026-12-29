@@ -23,11 +23,6 @@
     {
       "matches": "all",
       "type": "script",
-      "name": "store"
-    },
-    {
-      "matches": "all",
-      "type": "script",
       "name": "localforage"
     },
     {

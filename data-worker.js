@@ -1,42 +1,31 @@
+let currentValue = nul;
 
-let currentValue = null;
+const clients = new Set();
 
-const clients = new Map();
-self.onconnect = (event) => {
+self.onconnect = function (event) {
     const port = event.ports[0];
-
-    clients.set(port, true);
-
-    port.onmessage = (event) => {
+    clients.add(port);
+    port.onmessage = function (event) {
         const { action, value } = event.data;
-
         switch (action) {
             case "SUBSCRIBE":
-                port.postMessage({ type: "VALUE", value: currentValue });
-                break;
-
-            case "NEXT":
-                currentValue = value;
-                // Broadcast new value to every client
-                for (const client of clients.keys()) {
-                    client.postMessage({
-                        type: "VALUE",
-                        value: currentValue
-                    });
-                }
-                break;
-
             case "GET":
                 port.postMessage({
                     type: "VALUE",
                     value: currentValue
                 });
                 break;
-        }
-    };
 
-    port.onmessageerror = () => {
-        clients.delete(port);
+            case "NEXT":
+                currentValue = value;
+                clients.forEach(client => {
+                    client.postMessage({
+                        type: "VALUE",
+                        value: currentValue
+                    });
+                });
+                break;
+        }
     };
 
     port.start();

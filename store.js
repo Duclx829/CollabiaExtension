@@ -1,62 +1,49 @@
-class BehaviorSubject {
-    constructor() {
-        const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
-        const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
+const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
+const CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension";
 
-        this.worker = new SharedWorker(
-            new URL(`${CDN_BASE_URL}@${CDNSHA}/data-worker.js`, `${CDN_BASE_URL}@${CDNSHA}/store.js`),
-            { type: "module" }
-        );
+(function (global) {
+    function BehaviorSubject() {
+        const worker = new SharedWorker(`${CDN_BASE_URL}@${CDNSHA}/data-worker.js`, "DataWorker");
+        const port = worker.port;
+        const observers = new Set();
 
-        this.port = this.worker.port;
-        this.observers = new Set();
-        this.currentValue = undefined;
-        this.hasValue = false;
+        let currentValue;
+        let hasValue = false;
 
-        this.port.onmessage = (event) => {
-            const { type, value } = event.data;
-
-            if (type === "VALUE") {
-                this.currentValue = value;
-                this.hasValue = true;
-
-                this.observers.forEach(observer => {
-                    observer(value);
-                });
-            }
+        port.onmessage = function (event) {
+            const { value } = event.data;
+            currentValue = value;
+            hasValue = true;
+            observers.forEach((callback) => callback(currentValue));
         };
 
-        this.port.start();
+        port.start();
 
-        this.port.postMessage({
-            action: "SUBSCRIBE"
-        });
-    }
+        port.postMessage({ action: "SUBSCRIBE" });
 
-    next(value) {
-        this.port.postMessage({
-            action: "NEXT",
-            value
-        });
-    }
+        this.next = function (value) {
+            port.postMessage({
+                action: "NEXT",
+                value: value
+            });
+        };
 
-    getValue() {
-        return this.currentValue;
-    }
+        this.getValue = function () {
+            return currentValue;
+        };
 
-    subscribe(callback) {
-        this.observers.add(callback);
+        this.subscribe = function (callback) {
+            observers.add(callback);
+            if (hasValue)
+                callback(currentValue);
 
-        // Immediately emit latest value to new subscriber
-        if (this.hasValue) {
-            callback(this.currentValue);
-        }
-
-        return {
-            unsubscribe: () => {
-                this.observers.delete(callback);
-            }
+            return {
+                unsubscribe: function () {
+                    observers.delete(callback);
+                }
+            };
         };
     }
-}
-const store = new BehaviorSubject();
+
+    global.store = new BehaviorSubject();
+})(window);
