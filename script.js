@@ -55,7 +55,7 @@ async function loadWorker() {
     }
 }
 
-(async function (global) {
+(async function () {
     sessionStorage.setItem('ext_rt_id', EXTENSION_RUNTIME_ID ?? '');
     const contentScript = {};
     const generateRandomHex = () => `${Date.now().toString(16)}${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0')}`;
@@ -429,4 +429,4 @@ async function loadWorker() {
         },
     });
     console.log("here_WebSocket listener installed!");
-})(window);
+})();

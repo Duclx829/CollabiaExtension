@@ -1,5 +1,4 @@
-
-(function (global) {
+(function () {
     function BehaviorSubject() {
         const observers = new Set();
 
@@ -83,6 +82,5 @@
         };
     }
 
-    global.store = new BehaviorSubject();
-
-})(window);
+    window.store = new BehaviorSubject();
+})();
