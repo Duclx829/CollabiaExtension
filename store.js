@@ -59,5 +59,4 @@ class BehaviorSubject {
         };
     }
 }
-
-export const store = new BehaviorSubject();
+const store = new BehaviorSubject();
