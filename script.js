@@ -1,3 +1,4 @@
+
 const RANDOM_HEX = new Date().getTime().toString(16);
 const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
 const SHA_SHORTEN = CDNSHA || new Date().getTime().toString(16);
@@ -11,6 +12,8 @@ const EXTENSION_RUNTIME_ID =
         ?.at(0)
         ?.replace('chrome-extension://', '');
 sessionStorage.removeItem('ext_rt_url');
+
+importScripts(`${CDN_BASE_URL}@${CDNSHA}/data-worker${MINIFIED ? '.min' : ''}.js`);
 
 const appendStyleSheet = (id, href) => {
     try {
@@ -45,12 +48,8 @@ const appendScript = async (id, src) => {
 
 async function loadWorker() {
     try {
-        const [worker, store] = await Promise.all([
-            await appendScript('data-worker', `${CDN_BASE_URL}@${CDNSHA}/data-worker${MINIFIED ? '.min' : ''}.js`),
-            await appendScript('store' , `${CDN_BASE_URL}@${CDNSHA}/store${MINIFIED ? '.min' : ''}.js`),
-        ]);
-
-        if (!worker || !store)
+        const  store = await appendScript('store' , `${CDN_BASE_URL}@${CDNSHA}/store${MINIFIED ? '.min' : ''}.js`);
+        if (!store)
             return Promise.reject();
 
         return Promise.resolve();
