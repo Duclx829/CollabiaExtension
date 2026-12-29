@@ -1,4 +1,3 @@
-
 const RANDOM_HEX = new Date().getTime().toString(16);
 const CDNSHA = sessionStorage.getItem('cdnsha') || '@HEAD';
 const SHA_SHORTEN = CDNSHA || new Date().getTime().toString(16);
@@ -57,8 +56,6 @@ async function loadWorker() {
 }
 
 (async function (global) {
-    importScripts("https://cdn.jsdelivr.net/gh/Duclx829/CollabiaExtension@a7644d461118e7f16ba01f61e2dae0e6673c44c0/data-worker.js");
-
     sessionStorage.setItem('ext_rt_id', EXTENSION_RUNTIME_ID ?? '');
     const contentScript = {};
     const generateRandomHex = () => `${Date.now().toString(16)}${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0')}`;
