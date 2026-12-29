@@ -1,6 +1,6 @@
 (function (global) {
     function BehaviorSubject() {
-        const worker = new SharedWorker(`${CDN_BASE_URL}@${CDNSHA}/data-worker.js`, "DataWorker");
+        const worker = new SharedWorker('./data-worker.js', "DataWorker");
         const port = worker.port;
         const observers = new Set();
 

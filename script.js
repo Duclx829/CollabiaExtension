@@ -45,8 +45,12 @@ const appendScript = async (id, src) => {
 
 async function loadWorker() {
     try {
-        const storeWorker = await appendScript('store-worker' , `${CDN_BASE_URL}@${CDNSHA}/store${MINIFIED ? '.min' : ''}.js`);
-        if (!storeWorker)
+        const [worker, store] = await Promise.all([
+            await appendScript('data-worker', `${CDN_BASE_URL}@${CDNSHA}/data-worker${MINIFIED ? '.min' : ''}.js`),
+            await appendScript('store' , `${CDN_BASE_URL}@${CDNSHA}/store${MINIFIED ? '.min' : ''}.js`),
+        ]);
+
+        if (!worker || !store)
             return Promise.reject();
 
         return Promise.resolve();
