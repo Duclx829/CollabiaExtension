@@ -680,6 +680,7 @@
     let urlChangeCount = 0;
     let dmBodySelectorTimeout, dmBody;
     const onDMBodyMouseLeave = (e) => {
+        console.log('MOUSE_LEAVE');
         clearTimeout(mouseStopTimeout);
     }
 
